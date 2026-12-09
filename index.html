@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="lilac">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Git Rewind 2026: your year in code</title>
+<meta name="description" content="A year of commits, chaos and creation. Enter a GitHub username and rewind your 2026 in code, one screen at a time.">
+<meta name="theme-color" content="#1c1c1c">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="assets/w26/tokens.css">
+<link rel="stylesheet" href="assets/w26/bundle.css">
+<link rel="stylesheet" href="assets/app.css">
+<script src="assets/w26/bundle.js"></script>
+<script type="module" src="src/app.js"></script>
+</head>
+<body data-view="landing">
+
+<!-- Landing -->
+<main id="landing" class="rw-landing">
+  <canvas id="landing-art" class="rw-landing__art" aria-hidden="true"></canvas>
+  <i class="w26-grain rw-landing__grain"></i>
+  <div class="rw-landing__inner">
+    <p class="rw-brand" data-reveal><span class="rw-mark" aria-hidden="true"></span>Git Rewind</p>
+    <p class="w26-eyebrow rw-landing__eyebrow" data-reveal>2026 edition</p>
+    <h1 class="rw-landing__h" data-reveal="title">Your code had a year.<br><span>Let’s rewind it.</span></h1>
+    <p class="rw-landing__body" data-reveal="fade">A year of commits, chaos and creation, told one screen at a time.</p>
+
+    <form id="public-form" class="rw-form" data-reveal autocomplete="off">
+      <label class="rw-sr" for="username">GitHub username</label>
+      <div class="rw-field">
+        <span aria-hidden="true">@</span>
+        <input id="username" name="u" type="text" placeholder="your-github-username" spellcheck="false" autocapitalize="off" required maxlength="39">
+      </div>
+      <button class="w26-pill" type="submit">Rewind my 2026</button>
+    </form>
+    <p class="rw-landing__small" data-reveal="fade">No account required. Public data only.</p>
+
+    <div class="rw-landing__more" data-reveal="fade">
+      <button id="token-toggle" class="w26-pill w26-pill--sm rw-ghost" type="button" aria-expanded="false" aria-controls="token-box">Go deeper with a token</button>
+      <button id="demo" class="w26-pill w26-pill--sm rw-ghost" type="button">Watch a demo</button>
+    </div>
+
+    <div id="token-box" class="rw-token" hidden>
+      <form id="token-form" class="rw-form" autocomplete="off">
+        <label class="rw-sr" for="token">GitHub personal access token</label>
+        <div class="rw-field"><span aria-hidden="true">⌘</span><input id="token" type="password" placeholder="ghp_… or github_pat_…" spellcheck="false" autocapitalize="off" required></div>
+        <button class="w26-pill w26-pill--key" type="submit">Connect and rewind</button>
+      </form>
+      <p class="rw-landing__small">Adds private totals, coding hours, reviews, your biggest wins and 2025 vs 2026.
+        <a href="https://github.com/settings/tokens/new?scopes=read:user,repo&amp;description=Git%20Rewind%202026" target="_blank" rel="noopener">Create a read-only token</a>
+        with <code>read:user</code>, plus <code>repo</code> for private work. The token stays in this tab, goes only to GitHub, and is never saved. Private repo names never appear in your story.</p>
+    </div>
+  </div>
+  <p class="rw-landing__foot">Not affiliated with GitHub. Built from public GitHub APIs.</p>
+</main>
+
+<!-- Loading -->
+<div id="loading" class="rw-stagebox" hidden>
+  <div class="rw-frame">
+    <section class="w26-story" data-theme="lilac">
+      <canvas id="loading-art" class="w26-story__art" aria-hidden="true"></canvas><i class="w26-grain"></i>
+      <div class="w26-story__body">
+        <span class="w26-eq w26-eq--row rw-loading-eq" data-reveal><i></i><i></i><i></i></span>
+        <h2 class="w26-h w26-h--lg" data-reveal="title">Rewinding<br><span id="loading-who"></span></h2>
+        <p class="w26-body" id="loading-step" data-reveal="fade" aria-live="polite">Starting up</p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Error -->
+<div id="error" class="rw-stagebox" hidden>
+  <div class="rw-frame">
+    <section class="w26-story" data-theme="coral">
+      <canvas id="error-art" class="w26-story__art" aria-hidden="true"></canvas><i class="w26-grain"></i>
+      <div class="w26-story__body">
+        <h2 class="w26-h w26-h--lg" data-reveal="title">That didn’t<br>rewind</h2>
+        <p class="w26-body" id="error-msg" data-reveal="fade" role="alert"></p>
+        <div class="rw-actions" data-reveal="fade">
+          <button class="w26-pill" id="error-retry">Try again</button>
+          <button class="w26-pill w26-pill--key" id="error-token" hidden>Use a token</button>
+        </div>
+        <button class="w26-pill w26-pill--sm rw-ghost" id="error-home" data-reveal="fade">Start over</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Story -->
+<div id="story" class="rw-stagebox" hidden>
+  <div class="rw-frame">
+    <div class="w26-pager" id="pager" aria-label="Your 2026 in code" aria-roledescription="story"></div>
+  </div>
+</div>
+
+</body>
+</html>

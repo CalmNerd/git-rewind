@@ -1,0 +1,134 @@
+// End-to-end smoke test. Serves nothing itself: run a static server at the repo root first, e.g.
+//   python3 -m http.server 8765   then   node tests/smoke.mjs [http://localhost:8765]
+// GitHub is mocked with the demo fixtures in their real API shapes, so this exercises the network layer too.
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const BASE = process.argv[2] || 'http://localhost:8765';
+const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const demo = await import(pathToFileURL(path.join(root, 'fixtures/demo.js')).href);
+const { yearRange } = await import(pathToFileURL(path.join(root, 'src/config.js')).href);
+
+let failures = 0;
+const ok = (cond, msg) => { console.log(`${cond ? 'ok  ' : 'FAIL'} ${msg}`); if (!cond) failures++; };
+const AVATAR = `${BASE}/assets/demo-avatar.svg`;
+
+async function mockGitHub(page, { status = 200 } = {}) {
+  const raw = demo.demoPublicRaw(yearRange(2026));
+  raw.user.avatar_url = AVATAR;
+  const seen = [];
+  await page.route('https://api.github.com/**', async (route) => {
+    const req = route.request(), url = new URL(req.url());
+    seen.push(url.pathname + url.search);
+    const json = (body, s = 200, headers = {}) => route.fulfill({ status: s, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', ...headers }, body: JSON.stringify(body) });
+    if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST' } });
+    if (status !== 200) return json({ message: 'nope' }, status, { 'x-ratelimit-reset': String(Math.floor(Date.now() / 1000) + 600) });
+    if (url.pathname === '/graphql') {
+      const body = JSON.parse(req.postData());
+      if (req.headers().authorization !== 'bearer ghp_testtoken_abcdefghijklmnop') return json({ message: 'Bad credentials' }, 401);
+      if (body.query.includes('history(')) {
+        const times = demo.demoCommitTimes(), out = {};
+        Object.keys(body.query.match(/r\d+:/g).reduce((a, k) => ({ ...a, [k.slice(0, -1)]: 1 }), {})).forEach((k, i) => { out[k] = { defaultBranchRef: { target: { history: { nodes: times.slice(i * 76, i * 76 + 76).map((t) => ({ committedDate: t })) } } } }; });
+        return json({ data: out });
+      }
+      if (body.query.includes('repositoriesContributedTo')) { const v = demo.demoGraphQLViewer(); v.avatarUrl = AVATAR; return json({ data: { viewer: v } }); }
+      return json({ data: { viewer: { contributionsCollection: demo.demoPrev() } } });
+    }
+    if (url.pathname === `/users/${demo.DEMO_LOGIN}`) return json(raw.user);
+    if (url.pathname.startsWith('/users/nobody')) return json({ message: 'Not Found' }, 404);
+    if (url.pathname === `/users/${demo.DEMO_LOGIN}/repos`) return json(url.searchParams.get('page') === '1' ? raw.repos : []);
+    if (url.pathname === `/users/${demo.DEMO_LOGIN}/events/public`) return json(url.searchParams.get('page') === '1' ? raw.events : []);
+    if (url.pathname === '/search/issues') {
+      const q = url.searchParams.get('q');
+      const n = q.includes('is:merged') ? raw.search.prsMerged : q.includes('-user:') ? raw.search.prsExternal : q.includes('type:issue') ? raw.search.issues : raw.search.prs;
+      return json({ total_count: n, items: [] });
+    }
+    return json({ message: 'unmocked ' + url.pathname }, 404);
+  });
+  await page.route('https://github-contributions-api.jogruber.de/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ total: {}, contributions: raw.calendar.map((d) => ({ ...d, level: 0 })) }) }));
+  return seen;
+}
+
+const browser = await chromium.launch();
+async function newPage(opts = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 430, height: 932 }, acceptDownloads: true, reducedMotion: 'reduce', ...opts });
+  const page = await ctx.newPage();
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  return page;
+}
+
+// 1. Public mode through the landing form.
+{
+  const page = await newPage();
+  const seen = await mockGitHub(page);
+  await page.goto(BASE + '/');
+  await page.fill('#username', '@' + demo.DEMO_LOGIN);
+  await page.click('#public-form button[type=submit]');
+  await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model }));
+  ok(r.pages.length === 12, `public story has 11 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
+  ok(r.m.totals.contributions === demo.demoCalendar().filter((d) => d.date <= r.m.derived.days.at(-1).date).reduce((a, d) => a + d.count, 0), 'public contributions come from the calendar');
+  ok(r.m.totals.prs === 84 && r.m.stars.total === 3150, 'public PRs and stars come from search and repos');
+  ok(!seen.some((s) => s.includes('graphql')), 'public mode never calls GraphQL');
+  ok(new URL(page.url()).searchParams.get('u') === demo.DEMO_LOGIN, 'public story is linkable with ?u=');
+  for (let i = 1; i < r.pages.length; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(600);
+  ok(await page.evaluate(() => document.querySelector('#story').dataset.page) === 'share', 'arrow keys reach the share page');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=download]')]);
+  ok(dl.suggestedFilename() === `git-rewind-2026-${demo.DEMO_LOGIN}.png`, `download is named ${dl.suggestedFilename()}`);
+  const file = await dl.path();
+  const { size } = await import('node:fs').then((fs) => fs.statSync(file));
+  ok(size > 50000, `downloaded card is a real PNG (${size} bytes)`);
+  await dl.saveAs('/tmp/rewind-card.png');
+  ok(page.errors.length === 0, 'no page errors in public mode ' + page.errors.join(' | '));
+}
+
+// 2. Connected mode with a token; private names never reach the DOM.
+{
+  const page = await newPage();
+  const seen = await mockGitHub(page);
+  await page.goto(BASE + '/');
+  await page.click('#token-toggle');
+  await page.fill('#token', 'ghp_testtoken_abcdefghijklmnop');
+  await page.click('#token-form button[type=submit]');
+  await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model, html: document.querySelector('#pager').innerHTML }));
+  ok(r.pages.length === 14, `connected story has 13 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
+  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.html), 'private repo names and PR titles never render');
+  ok(r.html.includes('A private repo'), 'private repos render masked');
+  ok(r.m.hours && r.m.hours.samples > 300, 'coding hours come from commit history');
+  ok(r.m.prev && r.m.prev.contributions > 0, '2025 comparison loaded');
+  ok(!new URL(page.url()).search.includes('ghp_'), 'token never lands in the URL');
+  ok(!(await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie)).includes('ghp_'), 'token is not stored');
+  ok(seen.filter((s) => s.startsWith('/graphql')).length === 3, 'three GraphQL calls (year, last year, hours)');
+  ok(page.errors.length === 0, 'no page errors in connected mode ' + page.errors.join(' | '));
+}
+
+// 3. Errors and fallbacks.
+{
+  const page = await newPage();
+  await mockGitHub(page);
+  await page.goto(BASE + '/?u=nobody-here');
+  await page.waitForSelector('#error:not([hidden])');
+  ok((await page.textContent('#error-msg')).includes('could not find'), 'unknown user shows a friendly error');
+  const p2 = await newPage();
+  await mockGitHub(p2, { status: 403 });
+  await p2.goto(BASE + '/?u=' + demo.DEMO_LOGIN);
+  await p2.waitForSelector('#error:not([hidden])');
+  ok((await p2.textContent('#error-msg')).includes('limit'), 'rate limit explains itself');
+  ok(await p2.isVisible('#error-token'), 'rate limit offers the token path');
+  const p3 = await newPage();
+  await mockGitHub(p3);
+  await p3.route('https://github-contributions-api.jogruber.de/**', (route) => route.abort());
+  await p3.goto(BASE + '/?u=' + demo.DEMO_LOGIN);
+  await p3.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  const m3 = await p3.evaluate(() => window.__rewind.model);
+  ok(m3.calendarBasis.includes('90 days') && m3.totals.contributions == null && m3.totals.contributionsEstimate > 0, 'calendar outage falls back to events and labels the estimate');
+}
+
+await browser.close();
+console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
+process.exit(failures ? 1 : 0);

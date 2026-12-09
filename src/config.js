@@ -1,0 +1,16 @@
+// One place for the name, the year and the endpoints.
+export const BRAND = 'Git Rewind';
+export const YEAR = 2026;
+export const API = 'https://api.github.com';
+// GitHub's own profile graph cannot be read cross-origin, so public mode reads the same daily counts from this
+// open-source mirror of it (github.com/grubersjoe/github-contributions-api). Missing or blocked: we fall back.
+export const CALENDAR_API = (login, year) => `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(login)}?y=${year}`;
+
+export function yearRange(year = YEAR, now = new Date()) {
+  const from = new Date(Date.UTC(year, 0, 1));
+  const end = new Date(Date.UTC(year, 11, 31, 23, 59, 59));
+  const to = now < end ? now : end;
+  const running = now < end;
+  const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return { from, to, running, label: running ? `Jan 1 to ${fmt(to)}` : `All of ${year}` };
+}

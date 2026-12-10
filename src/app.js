@@ -6,7 +6,7 @@ import { fetchConnected } from './github/connected.js';
 import { fromPublic, fromConnected } from './model.js';
 import { publicStory, connectedStory } from './screens.js';
 import { downloadCard, shareCard } from './share.js';
-import { createSoundtrack } from './sound.js';
+import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
 const W26 = window.W26;
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,6 +40,7 @@ function initLanding() {
     e.preventDefault();
     const u = $('#username').value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//, '').split('/')[0];
     if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(u)) { $('#username').setCustomValidity('That does not look like a GitHub username.'); $('#username').reportValidity(); return; }
+    unlockAudio();
     history.pushState(null, '', `?u=${encodeURIComponent(u)}`);
     start({ mode: 'public', login: u });
   });
@@ -54,12 +55,13 @@ function initLanding() {
     e.preventDefault();
     const t = $('#token').value.trim();
     if (t.length < 20) { $('#token').setCustomValidity('Paste a GitHub personal access token.'); $('#token').reportValidity(); return; }
+    unlockAudio();
     $('#token').value = '';
     history.pushState(null, '', location.pathname);
     start({ mode: 'connected', token: t, reveal: $('#reveal-private').checked });
   });
   $('#token').addEventListener('input', (e) => e.target.setCustomValidity(''));
-  $('#demo').addEventListener('click', () => { history.pushState(null, '', '?demo=connected'); start({ mode: 'demo', which: 'connected' }); });
+  $('#demo').addEventListener('click', () => { unlockAudio(); history.pushState(null, '', '?demo=connected'); start({ mode: 'demo', which: 'connected' }); });
 }
 
 // ---------- loading and errors ----------
@@ -131,6 +133,8 @@ function play(model, shareModel = model) {
   show('story');
   fit();
   W26.mount(pagerEl);
+  fitText(pagerEl);
+  document.fonts?.ready.then(() => fitText(pagerEl));
   const sections = [...pagerEl.querySelectorAll(':scope > .w26-story')];
   const bar = W26.TopBar();
   pagerEl.appendChild(bar.el);
@@ -154,9 +158,31 @@ function play(model, shareModel = model) {
   // Back and sound in the top bar.
   const [back, , soundBtn] = bar.el.children;
   back.addEventListener('click', (e) => { e.stopPropagation(); if (pager.index() === 0) { history.pushState(null, '', location.pathname); teardown(); show('landing'); } else pager.prev(); });
-  soundBtn.addEventListener('click', (e) => { e.stopPropagation(); const on = sound.toggle(); soundBtn.classList.toggle('is-on', on); soundBtn.setAttribute('aria-pressed', String(on)); });
-  soundBtn.setAttribute('aria-pressed', 'false');
-  soundBtn.setAttribute('aria-label', 'Play your coding soundtrack');
+  soundBtn.setAttribute('aria-label', 'Your coding soundtrack');
+  // Sound is on by default. If the browser has not let audio start yet (a story opened from a link), the first
+  // tap, swipe or key press starts it, unless that tap was on the sound button itself.
+  const showSound = (on) => { soundBtn.classList.toggle('is-on', on); soundBtn.setAttribute('aria-pressed', String(on)); };
+  let wantSound = true;
+  soundBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    wantSound = soundBtn.getAttribute('aria-pressed') !== 'true';
+    unlockAudio();
+    showSound(wantSound ? sound.set(true) : sound.set(false));
+  });
+  if (audioReady()) showSound(sound.set(true));
+  else {
+    showSound(true);
+    const kick = (e) => {
+      if (e.target.closest && e.target.closest('.w26-topbar .w26-iconbtn:last-child')) { cleanup(); return; }
+      cleanup();
+      unlockAudio();
+      if (wantSound) showSound(sound.set(true));
+    };
+    const cleanup = () => { window.removeEventListener('pointerdown', kick, true); window.removeEventListener('keydown', kick, true); };
+    window.addEventListener('pointerdown', kick, true);
+    window.addEventListener('keydown', kick, true);
+    stops.push(cleanup);
+  }
 
   // Tap the right two thirds for next, the left third for back, like any story.
   let down = null;
@@ -213,6 +239,24 @@ function play(model, shareModel = model) {
   pagerEl.focus({ preventScroll: true });
 }
 
+// Shrink [data-fit] text until it fits its box (data-fit holds the smallest size in px). Vertical text checks height.
+export function fitText(root) {
+  for (const el of root.querySelectorAll('[data-fit]')) {
+    el.style.fontSize = ''; el.style.lineHeight = '';
+    const cs = getComputedStyle(el);
+    const vertical = cs.writingMode.startsWith('vertical');
+    const ratio = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 1.2;
+    const min = +el.dataset.fit || 10;
+    const over = () => (vertical ? el.scrollHeight > el.clientHeight + 1 : el.scrollWidth > el.clientWidth + 1);
+    let size = parseFloat(cs.fontSize), guard = 80;
+    while (over() && size > min && guard--) {
+      size = Math.max(min, size - 1);
+      el.style.fontSize = size + 'px';
+      el.style.lineHeight = (size * ratio).toFixed(1) + 'px';
+    }
+  }
+}
+
 // The big total counts in four stages with praise words, scaled from the study's minutes page.
 function stagedCount(el) {
   const n = +el.dataset.rwStaged;
@@ -246,7 +290,7 @@ function route() {
 
 function boot() {
   initLanding();
-  $('#error-retry').addEventListener('click', () => (lastRequest ? start(lastRequest) : show('landing')));
+  $('#error-retry').addEventListener('click', () => (unlockAudio(), lastRequest ? start(lastRequest) : show('landing')));
   $('#error-home').addEventListener('click', () => { history.pushState(null, '', location.pathname); show('landing'); });
   $('#error-token').addEventListener('click', () => { history.pushState(null, '', location.pathname); show('landing'); $('#token-box').hidden = false; $('#token').focus(); });
   window.addEventListener('popstate', route);

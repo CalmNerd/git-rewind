@@ -1,4 +1,13 @@
-// The coding soundtrack: a short generated loop per archetype, built with Web Audio. No files. Off by default.
+// The coding soundtrack: a short generated loop per archetype, built with Web Audio. No files. On by default:
+// browsers only let audio start from a tap or key press, so unlockAudio() runs inside the landing page's submit,
+// and a story opened from a link starts its sound on the first tap instead.
+let shared = null;
+function audioContext() {
+  if (!shared) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; shared = new AC(); }
+  return shared;
+}
+export function unlockAudio() { const c = audioContext(); if (c && c.state === 'suspended') c.resume(); return c; }
+export const audioReady = () => !!shared && shared.state === 'running';
 const MOODS = {
   'night-owl': { bpm: 84, root: 45, chords: [[0, 3, 7, 10], [-4, 0, 3, 7], [-2, 2, 5, 9], [-5, -1, 2, 5]], wave: 'sawtooth', cutoff: 900, arp: true },
   'serial-builder': { bpm: 124, root: 52, chords: [[0, 4, 7, 11], [5, 9, 12, 16], [-3, 0, 4, 7], [7, 11, 14, 17]], wave: 'square', cutoff: 2200, arp: true },
@@ -36,18 +45,21 @@ export function createSoundtrack(archetypeId) {
     step++;
     timer = setTimeout(schedule, beat * 1000);
   }
+  function set(next) {
+    if (!ctx) {
+      ctx = audioContext(); if (!ctx) return false;
+      master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+    }
+    if (next === on) return on;
+    on = next;
+    if (on) { ctx.resume(); master.gain.setTargetAtTime(0.8, ctx.currentTime, 0.2); schedule(); }
+    else { clearTimeout(timer); master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
+    return on;
+  }
   return {
     get on() { return on; },
-    toggle() {
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-        ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
-      }
-      on = !on;
-      if (on) { ctx.resume(); master.gain.setTargetAtTime(0.8, ctx.currentTime, 0.2); schedule(); }
-      else { clearTimeout(timer); master.gain.setTargetAtTime(0, ctx.currentTime, 0.15); }
-      return on;
-    },
-    stop() { clearTimeout(timer); on = false; if (ctx) ctx.close(); ctx = null; },
+    set,
+    toggle() { return set(!on); },
+    stop() { clearTimeout(timer); on = false; if (master) { master.gain.setTargetAtTime(0, ctx.currentTime, 0.1); const m = master; setTimeout(() => m.disconnect(), 400); } master = null; ctx = null; },
   };
 }

@@ -112,7 +112,7 @@ export function personality(m) {
     ['Longest streak', d ? `${fmt(d.longestStreak)} days` : '–'],
     ['Best month', d ? MONTHS[d.bestMonth].slice(0, 3) : '–'],
   ];
-  const spine = `<div class="w26-card__spine"><span class="w26-card__disc"></span><span class="w26-card__lockup">${m.year} <em>REWIND</em></span><span class="w26-card__role">DEV TYPE</span><span class="w26-card__score">@${esc(m.user.login.slice(0, 14).toUpperCase())}</span></div>`;
+  const spine = `<div class="w26-card__spine"><span class="w26-card__disc"></span><span class="w26-card__lockup">${m.year} <em>REWIND</em></span><span class="w26-card__role">DEV TYPE</span><span class="w26-card__score" data-fit="7">@${esc(m.user.login.toUpperCase())}</span></div>`;
   return page({
     id: 'personality', theme: a.theme, glows: true, edge: true, timer: 3800, bodyCls: 'rw-cardpage',
     body: `<p class="w26-eyebrow"${R()}>Your developer personality</p>
@@ -122,13 +122,13 @@ export function personality(m) {
           <div class="w26-card__face">
             <div class="w26-card__photo"><img src="${esc(sized(m.user.avatar, 460))}" alt="" crossorigin="anonymous"></div>
             ${spine}
-            <h3 class="w26-card__name" style="font-size:${size}px">${esc(name)}</h3><i class="w26-card__rule"></i>
+            <h3 class="w26-card__name" data-fit="28" style="font-size:${size}px">${esc(name)}</h3><i class="w26-card__rule"></i>
             <dl class="w26-card__stats">${a.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
             <i class="w26-card__glitter"></i>
           </div>
           <div class="w26-card__face w26-card__face--back">
             ${spine}
-            <h3 class="w26-card__name" style="font-size:${name.split(' ').length > 2 ? 44 : 60}px;line-height:${name.split(' ').length > 2 ? 42 : 60}px">${esc(name).replace(/ /g, '<br>')}</h3><i class="w26-card__rule"></i>
+            <h3 class="w26-card__name" data-fit="24" style="font-size:${name.split(' ').length > 2 ? 44 : 60}px;line-height:${name.split(' ').length > 2 ? 42 : 60}px">${esc(name).replace(/ /g, '<br>')}</h3><i class="w26-card__rule"></i>
             <dl class="w26-card__stats">${back.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
           </div>
         </div>
@@ -145,7 +145,7 @@ export function aura(m) {
     id: 'aura', theme: 'lilac', art: 'portal', timer: 3200,
     body: `<div class="w26-portal"></div><div class="rw-over">
       <p class="w26-eyebrow"${R()}>Your ${m.year} aura</p>
-      <h2 class="w26-h rw-aura"${R('title')}>${m.aura.sentence.split(' ').map((w) => `<span class="rw-nw">${esc(w)}</span>`).join(' ')}</h2>
+      <h2 class="w26-h rw-aura" data-fit="15"${R('title')}>${m.aura.sentence.split(' ').map((w) => `<span class="rw-nw">${esc(w)}</span>`).join(' ')}</h2>
       <p class="w26-body"${R('fade')}>Built from ${n != null ? `<b>${fmt(n)}</b> contributions, ` : ''}${langs ? `<b>${plural(langs, 'language')}</b> ` : ''}and one very full year.</p></div>`,
   });
 }
@@ -470,7 +470,7 @@ export function shareCardHTML(m, { langs, repos, big }) {
   return `<div class="w26-sharecard rw-sharecard" data-theme="${m.theme}">
     <canvas class="w26-sharecard__art" data-w26-field="rings"></canvas><i class="w26-grain"></i>
     <img class="w26-sharecard__photo rw-sharephoto" src="${esc(sized(m.user.avatar, 360))}" alt="" crossorigin="anonymous">
-    <p class="rw-sharecard__who">@${esc(m.user.login)}</p>
+    <p class="rw-sharecard__who" data-fit="8">@${esc(m.user.login)}</p>
     <div class="w26-sharecard__cols"><div><h4>Top Languages</h4><ol>${(langs.length ? langs : [{ name: '–' }]).map((l, i) => `<li>${i + 1} ${esc(l.name)}</li>`).join('')}</ol></div>
       <div><h4>Top Repos</h4><ol>${(repos.length ? repos : [{ name: '–' }]).map((r, i) => `<li>${i + 1} ${esc(r.name)}</li>`).join('')}</ol></div></div>
     <div class="w26-sharecard__stats"><div><h4>Contributions</h4><p class="w26-sharecard__big">${fmt(big)}</p></div><div><h4>Dev type</h4><p class="w26-sharecard__big">${esc(m.archetype.name.replace(/^The /, ''))}</p></div></div>

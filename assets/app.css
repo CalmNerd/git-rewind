@@ -33,10 +33,10 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-ghost { background: var(--scrim-control); color: var(--white); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); }
 .w26-pill--sm { height: 32px; padding: 0 16px; font-size: 14px; }
 .rw-token { width: 100%; max-width: 520px; margin-top: 22px; display: flex; flex-direction: column; align-items: center; }
-.rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 12px/16px var(--font-body); color: rgba(255, 255, 255, 0.4); }
+.rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 13.5px/18px var(--font-body); color: rgba(255, 255, 255, 0.4); }
 .rw-landing__foot a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
 .rw-landing__foot a:hover { color: var(--white); text-decoration: underline; }
-.rw-landing__credit { display: block; margin-top: 2px; font-size: 11px; color: rgba(255, 255, 255, 0.28); }
+.rw-landing__credit { display: block; margin-top: 3px; font-size: 12.4px; color: rgba(255, 255, 255, 0.28); }
 .rw-landing__credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.18); }
 .rw-landing [data-reveal] { transition-property: opacity, transform; }
 

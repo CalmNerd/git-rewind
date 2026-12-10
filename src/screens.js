@@ -48,7 +48,7 @@ function rankRows(rows, { active = 0, hint = '', icon = '' } = {}) {
     </li>`).join('')}</ol>`;
 }
 
-export function dna(m, theme = 'lilac') {
+export function dna(m, theme = 'coral') {
   const langs = m.languages.slice(0, 5);
   if (!langs.length) {
     return page({
@@ -498,7 +498,7 @@ export function publicStory(m) {
     opening(m),
     identity(m),
     yearInMoves(m),
-    dna(m, 'lilac'),
+    dna(m, 'coral'),
     greatestHits(m) || openSourceAura(m),
     openSourceAura(m),
     calendarPage(m, 'lime'),
@@ -517,7 +517,7 @@ export function connectedStory(m, shareModel = m) {
   return [
     opening(m),
     universe(m) || yearInMoves(m),
-    dna(m, 'lilac'),
+    dna(m, 'coral'),
     mainCharacter(m),
     greatestHits(m),
     openSourceAura(m),

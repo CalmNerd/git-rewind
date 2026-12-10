@@ -48,8 +48,9 @@ npx wrangler secret put GITHUB_TOKEN   # optional, recommended: see below
 
 Then:
 
-1. Add your domain (Workers > git-rewind > Settings > Domains & Routes) and set `SITE_URL` in `wrangler.toml` to
-   it, e.g. `https://gitrewind.dev`, and deploy again. Canonical URLs, the sitemap and preview links use it.
+1. **Domain.** `wrangler.toml` already serves `gitrewind.mohitsingh.cloud` (the `routes` entry) and sets `SITE_URL`
+   and `SITE_NAME` to it. The `mohitsingh.cloud` zone must be on the same Cloudflare account; on deploy Cloudflare
+   adds the DNS record and certificate. Canonical URLs, the sitemap and preview links use `SITE_URL`.
 2. **GitHub token (optional).** Without one, previews share GitHub's 60 requests an hour per IP, and one new person
    costs about 12 requests. A fine-grained token with no extra permissions (public data only) raises that to 5,000
    an hour. If GitHub refuses, the preview falls back to `assets/og.jpg`; the story itself is unaffected.

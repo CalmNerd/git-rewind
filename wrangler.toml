@@ -10,11 +10,17 @@ binding = "ASSETS"
 # The Worker runs first for every request so it can tag the HTML; everything else is passed to the assets.
 run_worker_first = true
 
+# Serve on this hostname. Needs the mohitsingh.cloud zone to be on this Cloudflare account; Cloudflare creates the
+# DNS record and the certificate on deploy.
+routes = [
+  { pattern = "gitrewind.mohitsingh.cloud", custom_domain = true }
+]
+
 [vars]
-# Set to your public address once you have one, e.g. "https://gitrewind.dev". Empty means the request's own origin.
-SITE_URL = ""
-# The name printed on preview images. Empty means the host of SITE_URL or of the request.
-SITE_NAME = ""
+# The site's public address. Canonical URLs, Open Graph URLs, the sitemap and robots.txt are built from it.
+SITE_URL = "https://gitrewind.mohitsingh.cloud"
+# The name printed on preview images.
+SITE_NAME = "gitrewind.mohitsingh.cloud"
 
 # Optional secret, for more GitHub API headroom when drawing previews (public data only):
 #   npx wrangler secret put GITHUB_TOKEN

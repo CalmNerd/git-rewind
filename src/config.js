@@ -17,7 +17,7 @@ export function yearRange(year = YEAR, now = new Date()) {
 
 // The name printed on the right of every downloaded image. Set SITE_NAME to the real domain once there is one;
 // until then the host the page is served from is used, or the brand on localhost.
-export const SITE_NAME = '';
+export const SITE_NAME = 'gitrewind.mohitsingh.cloud';
 export function siteName() {
   if (SITE_NAME) return SITE_NAME;
   const h = location.host;

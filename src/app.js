@@ -59,7 +59,7 @@ function initLanding() {
     unlockAudio();
     $('#token').value = '';
     history.pushState(null, '', location.pathname);
-    start({ mode: 'connected', token: t, reveal: $('#reveal-private').checked });
+    start({ mode: 'connected', token: t });
   });
   $('#token').addEventListener('input', (e) => e.target.setCustomValidity(''));
   $('#demo').addEventListener('click', () => { unlockAudio(); history.pushState(null, '', '?demo=connected'); start({ mode: 'demo', which: 'connected' }); });
@@ -101,13 +101,16 @@ async function start(req) {
     if (req.mode === 'public') model = fromPublic(await fetchPublic(req.login, { year: YEAR, onStep: step }));
     else if (req.mode === 'connected') {
       const raw = await fetchConnected(req.token, { year: YEAR, onStep: step });
-      model = fromConnected(raw, { revealPrivate: !!req.reveal });
-      shareModel = req.reveal ? fromConnected(raw) : model;
+      // The story keeps both forms of private names and starts with them hidden; the toggle on the pages
+      // switches them. Share cards and downloads use the fully masked model.
+      model = fromConnected(raw, { revealPrivate: true });
+      shareModel = fromConnected(raw);
     }
     else {
       const demo = await import('../fixtures/demo.js');
       const range = yearRange(YEAR, new Date(Date.UTC(2026, 11, 9, 12)));
-      model = req.which === 'public' ? fromPublic(demo.demoPublicRaw(range)) : fromConnected(demo.demoConnectedRaw(range));
+      if (req.which === 'public') model = fromPublic(demo.demoPublicRaw(range));
+      else { const raw = demo.demoConnectedRaw(range); model = fromConnected(raw, { revealPrivate: true }); shareModel = fromConnected(raw); }
     }
     // Let the loading page breathe for a moment: a rewind should feel like one.
     const wait = RM ? 0 : Math.max(0, 1400 - (performance.now() - t0));
@@ -141,7 +144,7 @@ function play(model, shareModel = model, startId = null) {
   const sections = [...pagerEl.querySelectorAll(':scope > .w26-story')];
   const bar = W26.TopBar();
   pagerEl.appendChild(bar.el);
-  const sound = createSoundtrack(model.archetype.id);
+  const sound = createSoundtrack('default'); // one soundtrack for every story, in both modes
   const stops = [];
   let staged = null, hintTimer = 0, hint = null, swiped = false;
 
@@ -162,8 +165,22 @@ function play(model, shareModel = model, startId = null) {
     },
   });
 
-  // Back and sound in the top bar.
-  const [back, , soundBtn] = bar.el.children;
+  // Private names: one switch, mirrored on every page that has one. Off at the start of every story.
+  pagerEl.classList.remove('show-private');
+  pagerEl.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-private-toggle]')) return;
+    const on = e.target.checked;
+    pagerEl.classList.toggle('show-private', on);
+    pagerEl.querySelectorAll('[data-private-toggle]').forEach((c) => { c.checked = on; });
+  });
+
+  // Back, the logo (home) and sound in the top bar.
+  const [back, slot, soundBtn] = bar.el.children;
+  slot.style.cursor = 'pointer';
+  slot.setAttribute('role', 'link'); slot.setAttribute('aria-label', 'Home'); slot.tabIndex = 0;
+  const goHome = (e) => { e.stopPropagation(); history.pushState(null, '', location.pathname); teardown(); show('landing'); };
+  slot.addEventListener('click', goHome);
+  slot.addEventListener('keydown', (e) => { if (e.key === 'Enter') goHome(e); });
   back.addEventListener('click', (e) => { e.stopPropagation(); if (pager.index() === 0) { history.pushState(null, '', location.pathname); teardown(); show('landing'); } else pager.prev(); });
   soundBtn.setAttribute('aria-label', 'Your coding soundtrack');
   // Sound is on by default. If the browser has not let audio start yet (a story opened from a link), the first
@@ -191,12 +208,28 @@ function play(model, shareModel = model, startId = null) {
     stops.push(cleanup);
   }
 
+  // Wheel and trackpad: one gesture moves one page. A gesture is a burst of wheel events; the next one counts only
+  // after 260 ms of quiet and once the push has finished, so inertia never skips pages.
+  let wheelQuiet = 0, wheelBusy = false, lastStep = 0;
+  const onWheel = (e) => {
+    if (document.body.dataset.view !== 'story') return;
+    e.preventDefault(); e.stopPropagation();
+    clearTimeout(wheelQuiet);
+    wheelQuiet = setTimeout(() => { wheelBusy = false; }, 260);
+    if (wheelBusy || Math.abs(e.deltaY) < 6 || performance.now() - lastStep < 500) return;
+    wheelBusy = true; lastStep = performance.now();
+    if (e.deltaY > 0) pager.next(); else pager.prev();
+  };
+  const frame = pagerEl.parentNode;
+  frame.addEventListener('wheel', onWheel, { capture: true, passive: false });
+  stops.push(() => frame.removeEventListener('wheel', onWheel, { capture: true }));
+
   // Tap the right two thirds for next, the left third for back, like any story.
   let down = null;
   pagerEl.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   pagerEl.addEventListener('click', (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; // that was a swipe
-    if (e.target.closest('button, a, input, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu')) return;
+    if (e.target.closest('button, a, input, label, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu')) return;
     const r = pagerEl.getBoundingClientRect();
     if (e.clientX - r.left < r.width / 3) pager.prev(); else pager.next();
   });
@@ -305,7 +338,9 @@ function closeMenus(root) {
 // Shrink [data-fit] text until it fits its box (data-fit holds the smallest size in px). Vertical text checks height.
 export function fitText(root) {
   for (const el of root.querySelectorAll('[data-fit]')) {
-    el.style.fontSize = ''; el.style.lineHeight = '';
+    // Start from the size the page asked for (inline or stylesheet), never from an earlier fit.
+    if (el.dataset.fs0 == null) { el.dataset.fs0 = el.style.fontSize; el.dataset.lh0 = el.style.lineHeight; }
+    el.style.fontSize = el.dataset.fs0; el.style.lineHeight = el.dataset.lh0;
     const cs = getComputedStyle(el);
     const vertical = cs.writingMode.startsWith('vertical');
     const ratio = parseFloat(cs.lineHeight) / parseFloat(cs.fontSize) || 1.2;

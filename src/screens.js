@@ -16,6 +16,10 @@ function page({ theme = 'lilac', art = '', glows = false, edge = false, timer = 
   return { html: `<section ${attrs}>${edge ? '<i class="w26-edgeglow"></i>' : ''}<div class="w26-story__body ${bodyCls}">${body}</div></section>`, now, id };
 }
 
+// A private name the person can switch on in their own story: both forms are rendered, CSS shows one.
+const pn = (real, masked) => (masked == null ? esc(real) : `<span class="rw-pn"><span class="rw-pn__real">${esc(real)}</span><span class="rw-pn__mask">${esc(masked)}</span></span>`);
+const privToggle = (m) => (m.revealPrivate && m.hasPrivate ? `<label class="rw-privtoggle"${R('fade')}><input type="checkbox" data-private-toggle> <span>Show my private repo names</span></label>` : '');
+
 const avatar = (m, size = 112) => `<img class="rw-avatar" src="${esc(sized(m.user.avatar, size * 2))}" alt="" width="${size}" height="${size}" crossorigin="anonymous"${R('tile')}>`;
 const firstName = (m) => esc((m.user.name || m.user.login).split(/\s+/)[0]);
 
@@ -30,20 +34,14 @@ export function opening(m) {
   });
 }
 
-const ICONS = {
-  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg>',
-  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4z"/></svg>',
-  commit: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M1.5 12h6.3M16.2 12h6.3"/></svg>',
-  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',
-};
 
-function rankRows(rows, { active = 0, hint = '', icon = 'code' } = {}) {
+function rankRows(rows, { active = 0, hint = '' } = {}) {
   return `<ol class="w26-ranklist rw-ranklist">${rows.map((r, i) => `
     <li class="${i === active ? 'is-active' : ''}"${R()}>
       <span class="w26-ranklist__n">${i + 1}</span>
-      <span class="w26-ranklist__t">${esc(r.name)}</span>
-      ${i === active ? `<span class="rw-rowicon">${ICONS[icon]}</span>` : `<span class="rw-val">${esc(r.value ?? '')}</span>`}
-      ${i === active ? `<span class="w26-ranklist__hint">${esc(hint || r.hint || r.value || '')}</span>` : ''}
+      <span class="w26-ranklist__t">${r.html ?? esc(r.name)}</span>
+      <span class="rw-val">${esc(r.value ?? '')}</span>
+      ${i === active && (hint || r.hint) ? `<span class="w26-ranklist__hint">${esc(hint || r.hint)}</span>` : ''}
     </li>`).join('')}</ol>`;
 }
 
@@ -64,7 +62,7 @@ export function dna(m, theme = 'coral') {
     id: 'dna', theme, glows: true, timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>Your programming DNA</h2>
-      ${rankRows(langs.map((l) => ({ name: l.name, value: pct(l.share) })), { hint: `${pct(top.share)} · ${hint}` })}
+      ${rankRows(langs.map((l) => ({ name: l.name, value: pct(l.share) })), { hint })}
       ${note(m.languageBasis, 900)}`,
   });
 }
@@ -207,12 +205,16 @@ export function greatestHits(m) {
   const byActivity = m.topReposBasis === 'activity';
   const value = (r) => (byActivity ? `${fmt(r.commits + r.prs)}` : byStars ? `★ ${fmt(r.stars)}` : r.language || '');
   const top = repos[0];
-  const hint = byActivity ? `${plural(top.commits, 'commit')} · ${plural(top.prs, 'PR')}` : byStars ? `★ ${fmt(top.stars)} stars${top.language ? ` · ${top.language}` : ''}` : `Last pushed ${shortDate(top.pushed.slice(0, 10))}`;
+  const written = top.language ? `Written mostly in ${top.language}.` : '';
+  const desc = top.description ? top.description.replace(/\s+/g, ' ').trim().slice(0, 90) + (top.description.length > 90 ? '…' : '') : '';
+  const hint = byActivity ? `${plural(top.commits, 'commit')} and ${plural(top.prs, 'pull request')} this year. ${written}`.trim()
+    : byStars ? (desc || written || 'Your most-starred repo.') : `Last pushed ${shortDate(top.pushed.slice(0, 10))}. ${written}`.trim();
   return page({
     id: 'hits', theme: 'gold', art: 'stars', timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>${byStars || byActivity ? 'Your greatest hits' : 'Your most-touched repos'}</h2>
-      ${rankRows(repos.map((r) => ({ name: r.name, value: value(r) })), { hint, icon: byStars ? 'star' : byActivity ? 'commit' : 'code' })}
+      ${rankRows(repos.map((r) => ({ name: r.name, html: pn(r.name, r.maskName), value: value(r) })), { hint })}
+      ${privToggle(m)}
       ${note(byActivity ? 'Ranked by commits and pull requests' : byStars ? 'Ranked by stars' : 'Ranked by your latest pushes', 900)}`,
   });
 }
@@ -289,7 +291,7 @@ export function timeline(m) {
   return page({
     id: 'timeline', theme: 'lilac', glows: true, timer: 3400, bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>You started ${plural(c.length, 'new repo')}</h2>
-      ${rankRows(rows, { icon: 'plus', hint: `Born in ${MONTHS[new Date(c[0].created).getUTCMonth()]}${c[0].language ? ` · ${c[0].language}` : ''}` })}
+      ${rankRows(rows, { hint: `Born in ${MONTHS[new Date(c[0].created).getUTCMonth()]}${c[0].language ? ` · ${c[0].language}` : ''}` })}
       ${c.length > starred && starred > 0 ? `<p class="w26-body"${R('fade')}>You created more repositories than got starred. Builders build.</p>` : ''}
       ${note('Newest first', 1000)}`,
   });
@@ -308,16 +310,17 @@ export function universe(m) {
 export function mainCharacter(m) {
   const r = m.topRepos[0];
   if (!r) return null;
-  const initials = r.masked ? '🔒' : r.name.replace(/[^A-Za-z0-9]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const initials = r.masked || r.private ? '🔒' : r.name.replace(/[^A-Za-z0-9]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return page({
     id: 'main', theme: 'coral', art: 'rings', timer: 3600,
     bodyCls: 'w26-story__body--top rw-mainpage',
     body: `<div class="rw-repo-cover"${R('tile')}><span>${esc(initials)}</span><small>${esc(r.language || '')}</small></div>
       <div class="w26-songmeta">
         <p class="w26-eyebrow"${R()}>Your main character repo</p>
-        <h2 class="w26-h"${R()}>${esc(r.name)}</h2>
-        <p class="w26-body w26-body--strong"${R()}>${esc([r.language, r.private && !r.masked ? 'Private' : ''].filter(Boolean).join(' · ') || (r.private ? 'Private' : ''))}</p>
+        <h2 class="w26-h"${R()}>${pn(r.name, r.maskName)}</h2>
+        <p class="w26-body w26-body--strong"${R()}>${esc([r.language, r.private ? 'Private' : ''].filter(Boolean).join(' · '))}</p>
         <p class="w26-body"${R('fade')}${D(650)}>You spent a suspicious amount of time here: <b>${plural(r.commits, 'commit')}</b>${r.prs ? ` and <b>${plural(r.prs, 'pull request')}</b>` : ''}.</p>
+        ${r.private ? privToggle(m) : ''}
       </div>`,
   });
 }
@@ -409,7 +412,8 @@ export function wins(m) {
   return page({
     id: 'wins', theme: 'coral', glows: true, timer: 4000, bodyCls: 'rw-winspage',
     body: `<h2 class="w26-h w26-h--sm"${R('title')}>Some commits mattered<br>more than others</h2>
-      <ol class="rw-wins">${w.map((x) => `<li${R()}><p class="w26-eyebrow">${esc(x.label)}</p><p class="rw-wins__t">${esc(x.title)}</p><p class="rw-wins__d">${esc(x.detail)}</p></li>`).join('')}</ol>`,
+      <ol class="rw-wins">${w.map((x) => `<li${R()}><p class="w26-eyebrow">${esc(x.label)}</p><p class="rw-wins__t">${pn(x.title, x.maskTitle)}</p><p class="rw-wins__d">${pn(x.detail, x.maskDetail)}</p></li>`).join('')}</ol>
+      ${w.some((x) => x.maskTitle || x.maskDetail) ? privToggle(m) : ''}`,
   });
 }
 

@@ -146,7 +146,8 @@ export function fromPublic(raw) {
 }
 
 // ---------- connected mode ----------
-// revealPrivate: show the person's own private repo names in their story. The share card is always built from
+// revealPrivate: keep the person's own private repo names, each paired with its masked form (maskName, maskTitle,
+// maskDetail) so the story can switch between them. The share card and downloads are always built from
 // a model made without it, so the card and the PNG never carry private names.
 export function fromConnected(raw, { revealPrivate = false } = {}) {
   const { range, viewer: v, prev, commitTimes } = raw;
@@ -181,7 +182,11 @@ export function fromConnected(raw, { revealPrivate = false } = {}) {
   for (const r of cc.pullRequestContributionsByRepository) touch(r.repository, 0, r.contributions.totalCount);
   const active = [...map.values()].sort((a, b) => b.commits + b.prs - (a.commits + a.prs));
   let privateN = 0;
-  const topRepos = active.slice(0, 5).map((r) => (r.private && !revealPrivate ? { ...mask(r), name: `${PRIVATE_NAME}${active.filter((x) => x.private).length > 1 ? ` #${++privateN}` : ''}` } : r));
+  const topRepos = active.slice(0, 5).map((r) => {
+    if (!r.private) return r;
+    const masked = `${PRIVATE_NAME}${active.filter((x) => x.private).length > 1 ? ` #${++privateN}` : ''}`;
+    return revealPrivate ? { ...r, maskName: masked } : { ...mask(r), name: masked };
+  });
 
   const ownPublic = v.repositories.nodes.filter((r) => !r.isPrivate);
   const byStars = [...ownPublic].sort((a, b) => b.stargazerCount - a.stargazerCount);
@@ -196,13 +201,22 @@ export function fromConnected(raw, { revealPrivate = false } = {}) {
   }
   const wins = [];
   const biggest = [...merged].sort((a, b) => b.additions + b.deletions - (a.additions + a.deletions))[0];
-  if (biggest) wins.push({ kind: 'biggest', label: 'Biggest merged PR', title: biggest.repository.isPrivate && !revealPrivate ? 'A pull request in a private repo' : biggest.title, detail: `+${biggest.additions.toLocaleString('en-US')} −${biggest.deletions.toLocaleString('en-US')} in ${biggest.repository.isPrivate && !revealPrivate ? PRIVATE_NAME : shortName(biggest.repository.nameWithOwner, login)}` });
+  if (biggest) {
+    const lines = `+${biggest.additions.toLocaleString('en-US')} −${biggest.deletions.toLocaleString('en-US')} in `;
+    const priv = biggest.repository.isPrivate;
+    const masked = { title: 'A pull request in a private repo', detail: lines + PRIVATE_NAME };
+    const real = { title: biggest.title, detail: lines + shortName(biggest.repository.nameWithOwner, login) };
+    wins.push({ kind: 'biggest', label: 'Biggest merged PR', ...(priv && !revealPrivate ? masked : real), ...(priv && revealPrivate ? { maskTitle: masked.title, maskDetail: masked.detail } : {}) });
+  }
   const starExt = [...external].filter((p) => !p.repository.isPrivate).sort((a, b) => b.repository.stargazerCount - a.repository.stargazerCount)[0];
   if (starExt) wins.push({ kind: 'oss', label: 'Most-starred project you shipped to', title: starExt.repository.nameWithOwner, detail: `${starExt.repository.stargazerCount.toLocaleString('en-US')} stars · "${starExt.title}"` });
   const newExternal = active.filter((r) => r.owner && r.owner.toLowerCase() !== login.toLowerCase());
   if (newExternal.length) {
-    const firstPublic = newExternal.find((r) => revealPrivate || !r.private);
-    wins.push({ kind: 'first', label: 'Other people’s repos you committed to', title: `${newExternal.length} ${newExternal.length === 1 ? 'repo' : 'repos'}`, detail: firstPublic ? `Including ${firstPublic.full}` : 'All of them private' });
+    const firstPublic = newExternal.find((r) => !r.private);
+    const firstAny = newExternal[0];
+    const maskedDetail = firstPublic ? `Including ${firstPublic.full}` : 'All of them private';
+    const detail = revealPrivate ? `Including ${firstAny.full}` : maskedDetail;
+    wins.push({ kind: 'first', label: 'Other people’s repos you committed to', title: `${newExternal.length} ${newExternal.length === 1 ? 'repo' : 'repos'}`, detail, ...(detail !== maskedDetail ? { maskDetail: maskedDetail } : {}) });
   }
   const add = merged.reduce((a, p) => a + p.additions, 0), del = merged.reduce((a, p) => a + p.deletions, 0);
 
@@ -210,7 +224,7 @@ export function fromConnected(raw, { revealPrivate = false } = {}) {
   const created = v.repositories.nodes.filter((r) => inRange(r.createdAt, range));
 
   const model = {
-    mode: 'connected', revealPrivate, year: range.from.getUTCFullYear() || YEAR, rangeLabel: range.label, running: range.running,
+    mode: 'connected', revealPrivate, hasPrivate: active.slice(0, 5).some((r) => r.private) || merged.some((p) => p.repository.isPrivate), year: range.from.getUTCFullYear() || YEAR, rangeLabel: range.label, running: range.running,
     user: { login, name: v.name || login, avatar: v.avatarUrl, createdAt: v.createdAt, followers: v.followers.totalCount, following: v.following.totalCount, publicRepos: ownPublic.length },
     totals: {
       contributions: cc.contributionCalendar.totalContributions, contributionsEstimate: null,
@@ -226,7 +240,7 @@ export function fromConnected(raw, { revealPrivate = false } = {}) {
     collab: { reviewed: cc.totalPullRequestReviewContributions, people: people.size, contributedTo: v.repositoriesContributedTo.totalCount, externalMerged: external.length, merged: merged.length },
     wins, lines: { add, del, merged: merged.length },
     prev: prev ? { contributions: prev.contributionCalendar.totalContributions, commits: prev.totalCommitContributions, prs: prev.totalPullRequestContributions, issues: prev.totalIssueContributions, activeDays: prevDerived?.activeDays ?? null, longestStreak: prevDerived?.longestStreak ?? null } : null,
-    createdThisYear: created.map((r) => (revealPrivate ? (x) => x : mask)({ name: r.name, private: r.isPrivate, created: r.createdAt, language: r.primaryLanguage?.name })),
+    createdThisYear: created.map((r) => mask({ name: r.name, private: r.isPrivate, created: r.createdAt, language: r.primaryLanguage?.name })),
   };
   return finish(model);
 }

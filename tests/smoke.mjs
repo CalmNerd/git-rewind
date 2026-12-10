@@ -77,6 +77,15 @@ async function newPage(opts = {}) {
   ok(r.pages.includes('wild') && r.pages.includes('twist') && r.pages.includes('hours'), 'public mode has the comparison, plot twist and rhythm pages');
   ok(!(await page.$('.w26-nowplaying:not(.is-closed)')) && !(await page.$('#pager .w26-ranklist .w26-eq')), 'no music player UI in the story');
   ok(new URL(page.url()).searchParams.get('u') === demo.DEMO_LOGIN, 'public story is linkable with ?u=');
+  await page.waitForTimeout(700);
+  await page.mouse.move(200, 400);
+  for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 60 - i); await page.waitForTimeout(20); }
+  await page.waitForTimeout(500);
+  ok(await page.evaluate(() => document.querySelector('#story').dataset.page) === r.pages[1], 'one trackpad gesture moves exactly one page');
+  await page.click('.w26-topbar__slot');
+  ok(await page.evaluate(() => document.body.dataset.view) === 'landing', 'the top logo goes home');
+  await page.goBack(); await page.waitForFunction(() => window.__rewind && document.body.dataset.view === 'story', null, { timeout: 15000 });
+  await page.waitForTimeout(300);
   for (let i = 1; i < r.pages.length; i++) await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(600);
   ok(await page.evaluate(() => document.querySelector('#story').dataset.page) === 'share', 'arrow keys reach the share page');
@@ -99,9 +108,9 @@ async function newPage(opts = {}) {
   await page.fill('#token', 'ghp_testtoken_abcdefghijklmnop');
   await page.click('#token-form button[type=submit]');
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
-  const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model, html: document.querySelector('#pager').innerHTML }));
+  const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model, html: [...document.querySelectorAll('#pager > section')].map((s) => { s.style.transform = 'none'; const t = s.innerText; s.style.transform = ''; return t; }).join('\n') }));
   ok(r.pages.length === 15, `connected story has 14 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
-  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.html), 'private repo names and PR titles never render');
+  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.html), 'private repo names and PR titles are hidden by default');
   ok(r.html.includes('A private repo'), 'private repos render masked');
   ok(r.m.hours && r.m.hours.samples > 300, 'coding hours come from commit history');
   ok(r.m.prev && r.m.prev.contributions > 0, '2025 comparison loaded');
@@ -118,15 +127,17 @@ async function newPage(opts = {}) {
   await page.goto(BASE + '/');
   await page.click('#token-toggle');
   await page.fill('#token', 'ghp_testtoken_abcdefghijklmnop');
-  await page.check('#reveal-private');
   await page.click('#token-form button[type=submit]');
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  ok(!(await page.$('#reveal-private')), 'the private-names switch is not on the token form');
+  await page.evaluate(() => { const c = document.querySelector('[data-private-toggle]'); c.click(); });
+  ok(await page.evaluate(() => [...document.querySelectorAll('[data-private-toggle]')].every((c) => c.checked)), 'the switch on one page flips it on every page');
   const r = await page.evaluate(() => ({
-    story: [...document.querySelectorAll('#pager > .w26-story:not([data-page=share])')].map((e) => e.innerHTML).join(''),
+    story: [...document.querySelectorAll('#pager > .w26-story:not([data-page=share])')].map((e) => { e.style.transform = 'none'; const t = e.innerText; e.style.transform = ''; return t; }).join(''),
     card: document.querySelector('[data-page=share]').innerHTML,
   }));
-  ok(r.story.includes('billing-core'), 'opted in: private repo names show in the story');
-  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.card), 'opted in: share card still hides private names');
+  ok(r.story.includes('billing-core'), 'switched on: private repo names show in the story');
+  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.card), 'switched on: share card still hides private names');
   // Download a page from the share corner while names are shown: the image is rebuilt from the masked model.
   for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); }
   const id = await page.evaluate(() => document.querySelector('#story').dataset.page);

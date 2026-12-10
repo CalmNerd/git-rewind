@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+worker
+tests
+docs
+package.json
+package-lock.json
+wrangler.toml
+.wrangler
+.dev.vars
+README.md

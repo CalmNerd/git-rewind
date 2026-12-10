@@ -1,0 +1,354 @@
+/* Wrapped '26 Study — generated from tokens.json */
+:root, [data-theme="lilac"] {
+  --ground: #1c1c1c;
+  --surface: #232323;
+  --key: #968ef1;
+  --lilac: #968ef1;
+  --coral: #eb7d81;
+  --lime: #c9f56c;
+  --on-key: #1c1c1c;
+  --key-glow: #422e8e;
+  --key-glow-rest: #2e2454;
+  --white: #ffffff;
+  --on-white: #1c1c1c;
+  --white-muted: rgba(255,255,255,0.62);
+  --scrim-control: rgba(28,28,28,0.65);
+  --scrim-video-top: rgba(18,18,18,0);
+  --scrim-video: rgba(18,18,18,0.87);
+  --scrim-hint: rgba(0,0,0,0.73);
+  --track: rgba(255,255,255,0.15);
+  --pill-done: rgba(255,255,255,0.27);
+  --dot-off: rgba(255,255,255,0.30);
+  --card-stroke: rgba(255,255,255,0.07);
+  --tier-1: #abfaf2;
+  --tier-2: #4fc9c3;
+  --ramp-1: #2b234b;
+  --ramp-2: #5138c7;
+  --ramp-3: #6a82df;
+  --ramp-4: #6ba584;
+  --ramp-5: #568320;
+  --ramp-6: #6f9b41;
+  --ramp-7: #bdefe8;
+  --ramp-8: #e3c976;
+  --card-gold: #e9c572;
+  --card-mint: #d0e5d1;
+  --card-sky: #89b6ed;
+  --card-periwinkle: #646fbd;
+  --card-indigo: #362286;
+  --card-violet: #5b48c3;
+  --card-teal: #5e9281;
+  --card-text: #ddfae8;
+  --card-name-from: #d8f8f5;
+  --card-name-to: #e8dbf7;
+  --card-rule: #e1dfff;
+  --card-ink: #101214;
+  --card-locked: #121212;
+  --card-locked-spine: #3a3a3a;
+  --foil-silver: #e0e7e7;
+  --foil-mint: #b0f8ee;
+  --foil-teal: #78c1ca;
+  --foil-lavender: #d0c7d3;
+  --foil-orchid: #c578c8;
+  --foil-ink: #080808;
+  --ring-ice: #bae4ed;
+  --ring-cyan: #39c9c4;
+  --ring-periwinkle: #9491f6;
+  --ring-magenta: #b6528b;
+  --ring-red: #c44862;
+  --chrome-pink: #e05b8e;
+  --chrome-red: #d93b3a;
+  --chrome-olive: #868547;
+  --chrome-blue: #277ec7;
+  --glow-hero: 0 0 40px rgba(90,75,230,0.45);
+  --shadow-stack: 4px 4px 6px rgba(0,0,0,0.35);
+  --glow-badge: 0 0 6px rgba(255,255,255,0.8);
+}
+[data-theme="coral"] {
+  --key: #eb7d81;
+  --key-glow: #8f3842;
+  --key-glow-rest: #382124;
+  --ramp-1: #4f262a;
+  --ramp-2: #a03936;
+  --ramp-3: #b76038;
+  --ramp-4: #849b3d;
+  --ramp-5: #3ad457;
+  --ramp-6: #2eaf9b;
+  --ramp-7: #4891ee;
+  --ramp-8: #a9fffa;
+  --glow-hero: 0 0 32px rgba(235,90,100,0.35);
+}
+[data-theme="lime"] {
+  --key: #c9f56c;
+  --key-glow: #526527;
+  --key-glow-rest: #303621;
+  --ramp-1: #2c4423;
+  --ramp-2: #4e792a;
+  --ramp-3: #856a3d;
+  --ramp-4: #c34d5f;
+  --ramp-5: #a85597;
+  --ramp-6: #7e69f0;
+  --ramp-7: #a1bcf8;
+  --ramp-8: #b5e4fb;
+  --glow-hero: 0 0 26px rgba(180,245,42,0.28);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 27px;
+  --space-8: 40px;
+  --space-9: 62px;
+  --line-body: 22px;
+  --line-display: 28.7px;
+  --frame-w: 402px;
+  --frame-h: 874px;
+  --bar-top: 68px;
+  --controls-bottom: 24px;
+  --radius-none: 0px;
+  --radius-video: 8px;
+  --radius-card: 12px;
+  --radius-arch: 120px;
+  --radius-pill: 999px;
+  --size-control-sm: 32px;
+  --size-control: 40px;
+  --size-control-lg: 48px;
+  --size-timer: 4px;
+  --size-rule: 1px;
+  --size-dot: 8px;
+  --size-icon: 19px;
+  --size-cover: 338px;
+  --size-cover-grid: 82px;
+  --size-card-w: 325px;
+  --size-avatar: 91px;
+  --stretch-display: 125%;
+  --stretch-condensed: 62%;
+  --stretch-hero: 90%;
+  --cap-adjust: cap-height 0.72;
+  --dur-flash: 83ms;
+  --dur-push: 380ms;
+  --dur-morph: 250ms;
+  --dur-flip: 320ms;
+  --dur-enter: 650ms;
+  --dur-fade: 770ms;
+  --dur-zoom: 620ms;
+  --dur-count: 1950ms;
+  --dur-glow: 1000ms;
+  --stagger: 100ms;
+  --stagger-body: 800ms;
+  --loop-field: 5400ms;
+  --loop-grain: 83ms;
+  --ease-out: cubic-bezier(0.3, 0.95, 0.85, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.5, 0, 0.9, 0.4);
+  --ease-push: cubic-bezier(0.24, 0.55, 0.37, 1);
+  --ease-flip: cubic-bezier(0.25, 0.8, 0.3, 1);
+  --ease-count: cubic-bezier(0.45, 0, 0.4, 1);
+  --ease-linear: linear;
+  --rise: 48px;
+  --rise-title: 90px;
+  --rise-caption: 8px;
+  --scale-from: 0.8;
+  --font-display: Archivo, "Arial Black", system-ui, sans-serif;
+  --font-body: Figtree, system-ui, -apple-system, sans-serif;
+  --font-condensed: Archivo, "Arial Narrow", sans-serif;
+}
+.display-hero {
+  font-family: var(--font-display);
+  font-size: 218px;
+  line-height: 200px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+.display-stat {
+  font-family: var(--font-display);
+  font-size: 82px;
+  line-height: 88px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-year {
+  font-family: var(--font-display);
+  font-size: 50px;
+  line-height: 56px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-tile {
+  font-family: var(--font-display);
+  font-size: 41px;
+  line-height: 41px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-date {
+  font-family: var(--font-display);
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-row {
+  font-family: var(--font-display);
+  font-size: 31px;
+  line-height: 36px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-reveal {
+  font-family: var(--font-display);
+  font-size: 29px;
+  line-height: 34px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-md {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-md-light {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 450;
+  letter-spacing: 0.05em;
+}
+.display-sm {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.display-sm-light {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 450;
+  letter-spacing: 0.05em;
+}
+.display-xs {
+  font-family: var(--font-display);
+  font-size: 17px;
+  line-height: 20px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.display-eyebrow {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 450;
+  letter-spacing: 0.05em;
+}
+.display-chip {
+  font-family: var(--font-display);
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+.display-caps {
+  font-family: var(--font-display);
+  font-size: 9px;
+  line-height: 10px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.text-hint-lg {
+  font-family: var(--font-body);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.text-rank {
+  font-family: var(--font-body);
+  font-size: 24px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-body-strong {
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.text-body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-button {
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.text-hint {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.text-now-playing {
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.text-caption {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.cond-pack {
+  font-family: var(--font-condensed);
+  font-size: 130px;
+  line-height: 111px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.cond-name {
+  font-family: var(--font-condensed);
+  font-size: 60px;
+  line-height: 60px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.cond-lockup {
+  font-family: var(--font-condensed);
+  font-size: 33px;
+  line-height: 33px;
+  font-weight: 800;
+  letter-spacing: 0;
+  font-style: italic;
+}
+.cond-value {
+  font-family: var(--font-condensed);
+  font-size: 30px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

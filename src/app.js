@@ -283,6 +283,7 @@ function linkFor(model, pageId) {
 function addShareControls(sections, model) {
   const canShare = !!navigator.share;
   for (const s of sections) {
+    if (s.dataset.page === 'share') continue; // the summary card has its own Download, Share and Copy link
     let row = s.querySelector('.w26-controls');
     if (!row) { row = document.createElement('div'); row.className = 'w26-controls is-in'; s.appendChild(row); }
     const ctl = document.createElement('div');

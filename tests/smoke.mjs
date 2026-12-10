@@ -80,6 +80,7 @@ async function newPage(opts = {}) {
   for (let i = 1; i < r.pages.length; i++) await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(600);
   ok(await page.evaluate(() => document.querySelector('#story').dataset.page) === 'share', 'arrow keys reach the share page');
+  ok((await page.$$('#pager > section[data-page=share] .rw-sharectl')).length === 0 && (await page.$$('#pager .rw-sharectl')).length === r.pages.length - 1, 'every page but the summary card has the share corner');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=download]')]);
   ok(dl.suggestedFilename() === `git-rewind-2026-${demo.DEMO_LOGIN}.png`, `download is named ${dl.suggestedFilename()}`);
   const file = await dl.path();

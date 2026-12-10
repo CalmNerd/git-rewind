@@ -56,3 +56,8 @@ error and fallback paths.
   [github-contributions-api](https://github.com/grubersjoe/github-contributions-api) mirror, because GitHub's own
   profile graph cannot be read cross-origin. If it is unavailable, the story falls back to the last 90 days of public
   events and labels the estimate.
+
+## Credits
+
+Made by [@CalmNrd](https://x.com/CalmNrd). Design language inspiration:
+[spotify-wrapped-design-language](https://github.com/Dhaiwat10/spotify-wrapped-design-language).

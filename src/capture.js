@@ -38,7 +38,7 @@ export async function capturePage(html, { fitText } = {}) {
   page.querySelectorAll('.w26-card').forEach((c) => c.removeAttribute('data-depth'));
   const foot = document.createElement('div');
   foot.className = 'rw-capfoot';
-  foot.innerHTML = '<span class="rw-mark"></span><span class="rw-capfoot__name"></span>';
+  foot.innerHTML = '<span class="rw-mark rw-mark--disc"></span><span class="rw-capfoot__name"></span>';
   foot.lastChild.textContent = siteName();
   page.appendChild(foot);
   page.querySelectorAll('.w26-grain').forEach((g) => window.W26.Grain(g));

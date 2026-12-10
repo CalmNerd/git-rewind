@@ -176,6 +176,7 @@ function play(model, shareModel = model, startId = null) {
 
   // Back, the logo (home) and sound in the top bar.
   const [back, slot, soundBtn] = bar.el.children;
+  slot.innerHTML = `<span class="rw-topbrand"><span class="rw-mark" aria-hidden="true"></span>${BRAND}</span>`;
   slot.style.cursor = 'pointer';
   slot.setAttribute('role', 'link'); slot.setAttribute('aria-label', 'Home'); slot.tabIndex = 0;
   const goHome = (e) => { e.stopPropagation(); history.pushState(null, '', location.pathname); teardown(); show('landing'); };

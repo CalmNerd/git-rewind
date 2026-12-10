@@ -94,8 +94,8 @@ export async function renderShareCard(m) {
   lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, colW), colX[1], (434 + i * 18) * K));
 
   // Foot: the mark disc and the lockup.
-  const fy = H - 16 * K - 9 * K, mx = colX[0] + 11 * K, r = 11 * K;
-  await drawMark(ctx, mx, fy, r);
+  const fy = H - 16 * K - 13 * K, mx = colX[0] + 13 * K, r = 13 * K;
+  await drawMark(ctx, mx, fy, r, { disc: true });
   ctx.fillStyle = key;
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   ctx.font = `900 ${10 * K}px Archivo, "Arial Black", sans-serif`;
@@ -115,8 +115,15 @@ function loadMark() {
   });
   return markImg;
 }
-export async function drawMark(ctx, cx, cy, r) {
+export async function drawMark(ctx, cx, cy, r, { disc = false } = {}) {
   const img = await loadMark();
+  if (disc) {
+    // The soft white-to-lilac disc the logo sits on in shared images.
+    const g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.5, 0, cx - r * 0.4, cy - r * 0.5, r * 1.9);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.8, '#c9c4fb');
+    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    r *= 0.68;
+  }
   if (img) { ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2); return; }
   // Fallback when the file can't load: two rewind triangles in the key colour.
   const k = r / 12;

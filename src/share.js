@@ -94,8 +94,8 @@ export async function renderShareCard(m) {
   lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, colW), colX[1], (434 + i * 18) * K));
 
   // Foot: the mark disc and the lockup.
-  const fy = H - 16 * K - 9 * K, mx = colX[0] + 9 * K, r = 9 * K;
-  drawMark(ctx, mx, fy, r);
+  const fy = H - 16 * K - 9 * K, mx = colX[0] + 11 * K, r = 11 * K;
+  await drawMark(ctx, mx, fy, r);
   ctx.fillStyle = key;
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   ctx.font = `900 ${10 * K}px Archivo, "Arial Black", sans-serif`;
@@ -104,14 +104,24 @@ export async function renderShareCard(m) {
   return canvas;
 }
 
-// The logo: a white disc with two rewind triangles (assets/mark.svg), drawn at any size.
-export function drawMark(ctx, cx, cy, r) {
-  const k = r / 16;
-  ctx.save();
-  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1c1c1c'; ctx.translate(cx - r, cy - r);
-  ctx.beginPath(); ctx.moveTo(15.2 * k, 10.4 * k); ctx.lineTo(15.2 * k, 21.6 * k); ctx.lineTo(7.6 * k, 16 * k); ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(24.4 * k, 10.4 * k); ctx.lineTo(24.4 * k, 21.6 * k); ctx.lineTo(16.8 * k, 16 * k); ctx.closePath(); ctx.fill();
+// The logo (assets/mark.svg), loaded once and drawn as an image at any size.
+let markImg;
+function loadMark() {
+  if (!markImg) markImg = new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = new URL('../assets/mark.svg', import.meta.url).href;
+  });
+  return markImg;
+}
+export async function drawMark(ctx, cx, cy, r) {
+  const img = await loadMark();
+  if (img) { ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2); return; }
+  // Fallback when the file can't load: two rewind triangles in the key colour.
+  const k = r / 12;
+  ctx.save(); ctx.fillStyle = '#968ef1'; ctx.translate(cx - r, cy - r);
+  for (const x of [0, 8]) { ctx.beginPath(); ctx.moveTo((4 + x) * k, 12 * k); ctx.lineTo((12 + x) * k, 6 * k); ctx.lineTo((12 + x) * k, 18 * k); ctx.closePath(); ctx.fill(); }
   ctx.restore();
 }
 

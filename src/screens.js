@@ -35,12 +35,15 @@ export function opening(m) {
 }
 
 
-function rankRows(rows, { active = 0, hint = '' } = {}) {
+// A commit on a line: the prefix for values counted in commits and pull requests.
+const COMMIT_ICON = '<svg class="rw-valicon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 13c.55 0 1-.45 1-1s-.45-1-1-1h-4.1a5 5 0 0 0-9.8 0H3c-.55 0-1 .45-1 1s.45 1 1 1h4.1a5 5 0 0 0 9.8 0zm-9 2c-1.66 0-3-1.34-3-3s1.34-3 3-3s3 1.34 3 3s-1.34 3-3 3"/></svg>';
+
+function rankRows(rows, { active = 0, hint = '', icon = '' } = {}) {
   return `<ol class="w26-ranklist rw-ranklist">${rows.map((r, i) => `
     <li class="${i === active ? 'is-active' : ''}"${R()}>
       <span class="w26-ranklist__n">${i + 1}</span>
       <span class="w26-ranklist__t">${r.html ?? esc(r.name)}</span>
-      <span class="rw-val">${esc(r.value ?? '')}</span>
+      <span class="rw-val">${icon}${esc(r.value ?? '')}</span>
       ${i === active && (hint || r.hint) ? `<span class="w26-ranklist__hint">${esc(hint || r.hint)}</span>` : ''}
     </li>`).join('')}</ol>`;
 }
@@ -213,7 +216,7 @@ export function greatestHits(m) {
     id: 'hits', theme: 'gold', art: 'stars', timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>${byStars || byActivity ? 'Your greatest hits' : 'Your most-touched repos'}</h2>
-      ${rankRows(repos.map((r) => ({ name: r.name, html: pn(r.name, r.maskName), value: value(r) })), { hint })}
+      ${rankRows(repos.map((r) => ({ name: r.name, html: pn(r.name, r.maskName), value: value(r) })), { hint, icon: byActivity ? COMMIT_ICON : '' })}
       ${privToggle(m)}
       ${note(byActivity ? 'Ranked by commits and pull requests' : byStars ? 'Ranked by stars' : 'Ranked by your latest pushes', 900)}`,
   });

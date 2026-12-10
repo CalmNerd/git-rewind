@@ -12,7 +12,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-landing__grain { z-index: -1; }
 .rw-landing__inner { box-sizing: border-box; width: 100%; max-width: 760px; padding: 96px 24px 72px; display: flex; flex-direction: column; align-items: center; }
 .rw-brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 28px; color: var(--white); font-weight: 900; font-size: 15px; letter-spacing: 0.01em; }
-.rw-mark { width: 28px; height: 28px; border-radius: 50%; background: url(mark.svg) center / cover; }
+.rw-mark { width: 30px; height: 30px; background: url(mark.svg) center / contain no-repeat; }
 .rw-landing__eyebrow { margin-bottom: 18px; }
 .rw-landing__h { margin: 0; font-weight: 900; font-size: clamp(36px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--key); }
 .rw-landing__h span { font-weight: 450; letter-spacing: 0; }
@@ -38,7 +38,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 @media (min-aspect-ratio: 3/5) { .rw-frame .w26-pager, .rw-frame > .w26-story { border-radius: 40px; } }
 .rw-frame .w26-pager { outline: none; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: none; }
 .rw-frame .w26-pager > .w26-swipehint { z-index: 10; }
-.w26-topbar .w26-nowplaying.is-closed { background: url(mark.svg) center / cover; }
+.w26-topbar .w26-nowplaying.is-closed { background: url(mark.svg) center / contain no-repeat transparent; border-radius: 0; width: 36px; max-width: 36px; height: 36px; }
 .w26-topbar .w26-iconbtn.is-on { background: var(--white); color: var(--on-white); }
 .rw-loading-eq { height: 22px; margin-bottom: 26px; color: var(--key); }
 .rw-actions { display: flex; gap: 10px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
@@ -204,7 +204,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capfoot .rw-mark { width: 32px; height: 32px; }
 
 /* share card foot: the logo on the left, the site name on the right */
-.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / cover; width: 18px; height: 18px; }
+.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / contain no-repeat transparent; border-radius: 0; width: 22px; height: 22px; }
 .is-capture .w26-card__face--back { display: none !important; }
 
 /* ---------- round 4 ---------- */
@@ -223,6 +223,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
    (the study's glow-hero: up over ~1.3 s, a short hold, then a slow decay), one row after another */
 .rw-ranklist .rw-val { justify-self: end; color: var(--key); font: 800 17px/22px var(--font-body); }
 .rw-ranklist li.is-active .rw-val { color: var(--white); }
+.rw-ranklist .rw-val { display: inline-flex; align-items: center; gap: 4px; }
+.rw-valicon { width: 1.15em; height: 1.15em; flex: none; }
 .rw-ranklist li.is-in .rw-val { animation: rw-bloom 3600ms var(--ease-in-out) both; animation-delay: calc(500ms + var(--row, 0) * 120ms); }
 .rw-ranklist li:nth-child(2) { --row: 1; } .rw-ranklist li:nth-child(3) { --row: 2; } .rw-ranklist li:nth-child(4) { --row: 3; } .rw-ranklist li:nth-child(5) { --row: 4; }
 @keyframes rw-bloom {

@@ -38,7 +38,8 @@ export function demoPublicRaw(range) {
     t.setUTCHours(hour % 24, Math.floor(r() * 60));
     events.push({ type: 'PushEvent', created_at: t.toISOString(), payload: { size: 1 + Math.floor(r() * 3) } });
   }
-  return { mode: 'public', range, user, repos, search: { prs: 84, prsMerged: 71, prsExternal: 23, issues: 37 }, calendar: demoCalendar(), events };
+  return { mode: 'public', range, user, repos, search: { prs: 84, prsMerged: 71, prsExternal: 23, issues: 37, prsPrev: 51 }, calendar: demoCalendar(),
+    prevCalendar: demoCalendar(2025, 5, '2025-12-31').map((d) => ({ ...d, count: Math.round(d.count * 0.7) })), events };
 }
 
 export function demoGraphQLViewer() {

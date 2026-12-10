@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="assets/w26/bundle.css">
 <link rel="stylesheet" href="assets/app.css">
 <script src="assets/w26/bundle.js"></script>
+<script src="src/fields.js"></script>
 <script type="module" src="src/app.js"></script>
 </head>
 <body data-view="landing">
@@ -63,7 +64,7 @@
     <section class="w26-story" data-theme="lilac">
       <canvas id="loading-art" class="w26-story__art" aria-hidden="true"></canvas><i class="w26-grain"></i>
       <div class="w26-story__body">
-        <span class="w26-eq w26-eq--row rw-loading-eq" data-reveal><i></i><i></i><i></i></span>
+        <span class="rw-loading-dots" data-reveal aria-hidden="true"><i></i><i></i><i></i></span>
         <h2 class="w26-h w26-h--lg" data-reveal="title">Rewinding<br><span id="loading-who"></span></h2>
         <p class="w26-body" id="loading-step" data-reveal="fade" aria-live="polite">Starting up</p>
       </div>

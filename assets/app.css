@@ -158,3 +158,57 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-cardscene .w26-card__spine .w26-card__role { top: 214px; }
 .rw-cardscene .w26-card__spine .w26-card__score { top: 284px; height: 160px; overflow: hidden; text-overflow: ellipsis; }
 .rw-aura { width: 262px; overflow: hidden; }
+
+/* ---------- gold: the stars theme ----------
+   Built like the study's three themes: a pastel key that reads 10:1+ on ground, a darkened glow, and an
+   eight-stop ramp that does not stay in the key's hue (gold halo, then peach and rose, to a lavender-white core). */
+[data-theme="gold"] {
+  --key: #f4cf63;
+  --key-glow: #6e5418;
+  --key-glow-rest: #3a3017;
+  --ramp-1: #3d2f12;
+  --ramp-2: #9a6814;
+  --ramp-3: #d89a30;
+  --ramp-4: #ecc95a;
+  --ramp-5: #f0a76a;
+  --ramp-6: #d96a8e;
+  --ramp-7: #b9a2f6;
+  --ramp-8: #f7f1ff;
+  --glow-hero: 0 0 32px rgba(244, 207, 99, 0.35);
+}
+/* active-row marker: a code glyph in place of the study's equaliser */
+.rw-rowicon { justify-self: end; width: 22px; height: 22px; }
+.rw-rowicon svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rw-rowicon svg .fill { fill: currentColor; stroke: none; }
+.w26-ranklist li.is-active .rw-rowicon { animation: rw-pulse 1.6s var(--ease-in-out) infinite; }
+@keyframes rw-pulse { 50% { opacity: 0.45; transform: scale(0.86); } }
+/* loading: three commit dots on a line, lighting in turn */
+.rw-loading-dots { position: relative; display: flex; gap: 22px; height: 22px; margin-bottom: 26px; align-items: center; }
+.rw-loading-dots::before { content: ""; position: absolute; left: -10px; right: -10px; top: 50%; height: 2px; background: color-mix(in srgb, var(--key) 40%, transparent); }
+.rw-loading-dots i { position: relative; width: 12px; height: 12px; border-radius: 50%; background: var(--ground); box-shadow: inset 0 0 0 2.5px var(--key); animation: rw-commit 1.2s linear infinite; }
+.rw-loading-dots i:nth-child(2) { animation-delay: 0.2s; } .rw-loading-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes rw-commit { 0%, 60%, 100% { background: var(--ground); } 20% { background: var(--key); box-shadow: inset 0 0 0 2.5px var(--key), 0 0 12px var(--key-glow); } }
+@media (prefers-reduced-motion: reduce) { .rw-rowicon, .rw-loading-dots i { animation: none !important; } }
+
+/* ---------- share corner: mirrors Next, bottom right ---------- */
+.rw-sharectl { position: absolute; right: 20px; bottom: 0; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--white); }
+.rw-sharectl .w26-iconbtn { width: 48px; height: 48px; opacity: 0; transform: scale(0.55); transition: opacity 350ms var(--ease-out) 160ms, transform 350ms var(--ease-out) 160ms; }
+.rw-sharectl .w26-iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rw-sharectl .w26-iconbtn[aria-expanded="true"] { background: var(--white); color: var(--on-white); }
+.rw-menu { position: absolute; right: 0; bottom: 60px; z-index: 20; min-width: 212px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 18px; background: rgba(28, 28, 28, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: rw-menu 220ms var(--ease-out); transform-origin: 100% 100%; }
+.rw-menu[hidden] { display: none; }
+.rw-menu button { height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--white); text-align: left; font: 700 15px/20px var(--font-body); white-space: nowrap; cursor: pointer; }
+.rw-menu button:hover, .rw-menu button:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+@keyframes rw-menu { from { opacity: 0; transform: scale(0.9) translateY(6px); } }
+
+/* ---------- capture: the off-screen copy of a page that becomes the downloaded image ---------- */
+.rw-capture { position: fixed; left: -10000px; top: 0; width: 402px; height: 874px; pointer-events: none; }
+.rw-capture .w26-story { border-radius: 0; }
+.rw-capture *, .rw-capture *::before, .rw-capture *::after { transition: none !important; animation: none !important; }
+.is-capture .w26-controls, .is-capture .w26-timer, .is-capture .rw-hint, .is-capture .w26-dots--page, .is-capture .rw-actions, .is-capture .w26-sparkle { display: none !important; }
+.rw-capfoot { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 6; display: flex; align-items: center; justify-content: space-between; color: var(--white); font-family: var(--font-display); font-stretch: var(--stretch-display); font-size-adjust: var(--cap-adjust); font-weight: 900; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; }
+.rw-capfoot .rw-mark { width: 32px; height: 32px; }
+
+/* share card foot: the logo on the left, the site name on the right */
+.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / cover; width: 18px; height: 18px; }
+.is-capture .w26-card__face--back { display: none !important; }

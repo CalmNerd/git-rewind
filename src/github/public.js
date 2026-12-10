@@ -47,6 +47,8 @@ async function calendar(login, year) {
 export async function fetchPublic(login, { year, onStep = () => {} } = {}) {
   const range = yearRange(year);
   const span = `${range.from.toISOString().slice(0, 10)}..${range.to.toISOString().slice(0, 10)}`;
+  const y = range.from.getUTCFullYear();
+  const prevSpan = `${y - 1}-01-01..${y - 1}-12-31`;
   onStep('Finding you');
   const user = await rest(`/users/${encodeURIComponent(login)}`);
   if (user.type === 'Organization') throw new ApiError('That is an organization. Try a personal username.', { kind: 'org' });
@@ -62,16 +64,18 @@ export async function fetchPublic(login, { year, onStep = () => {} } = {}) {
   }
 
   onStep('Counting pull requests and issues');
-  const [prs, prsMerged, prsExternal, issues] = await Promise.all([
+  const [prs, prsMerged, prsExternal, issues, prsPrev] = await Promise.all([
     searchCount(`author:${u} type:pr created:${span}`),
     searchCount(`author:${u} type:pr is:merged created:${span}`),
     searchCount(`author:${u} type:pr -user:${u} created:${span}`),
     searchCount(`author:${u} type:issue created:${span}`),
+    searchCount(`author:${u} type:pr created:${prevSpan}`),
   ]);
 
   onStep('Drawing your calendar');
-  const [cal, events] = await Promise.all([
-    calendar(u, range.from.getUTCFullYear()),
+  const [cal, prevCal, events] = await Promise.all([
+    calendar(u, y),
+    calendar(u, y - 1),
     (async () => {
       const out = [];
       for (let page = 1; page <= 3; page++) {
@@ -84,5 +88,5 @@ export async function fetchPublic(login, { year, onStep = () => {} } = {}) {
     })(),
   ]);
 
-  return { mode: 'public', range, user, repos, search: { prs, prsMerged, prsExternal, issues }, calendar: cal, events };
+  return { mode: 'public', range, user, repos, search: { prs, prsMerged, prsExternal, issues, prsPrev }, calendar: cal, prevCalendar: prevCal, events };
 }

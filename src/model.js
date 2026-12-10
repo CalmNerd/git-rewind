@@ -75,7 +75,7 @@ const inRange = (iso, range) => { const t = new Date(iso); return t >= range.fro
 
 // ---------- public mode ----------
 export function fromPublic(raw) {
-  const { range, user, repos, search, calendar, events } = raw;
+  const { range, user, repos, search, calendar, events, prevCalendar } = raw;
   const own = repos.filter((r) => !r.fork);
   const pushed = own.filter((r) => r.pushed_at && inRange(r.pushed_at, range));
 
@@ -135,7 +135,11 @@ export function fromPublic(raw) {
     topRepos, topReposBasis: starsTotal > 0 ? 'stars' : 'recent',
     stars: { total: starsTotal, forks: forksTotal, starredRepos: own.filter((r) => r.stargazers_count > 0).length, mostForked: [...own].sort((a, b) => b.forks_count - a.forks_count)[0] ? repoOut([...own].sort((a, b) => b.forks_count - a.forks_count)[0]) : null },
     hours, hoursBasis: 'From your last 90 days of public pushes',
-    collab: null, wins: [], prev: null,
+    collab: null, wins: [],
+    prev: (() => {
+      const pd = contributions != null ? deriveCalendar(prevCalendar, '9999-12-31') : null;
+      return pd && pd.total ? { contributions: pd.total, commits: null, prs: search.prsPrev ?? null, issues: null, activeDays: pd.activeDays, longestStreak: pd.longestStreak } : null;
+    })(),
     createdThisYear: created, oldestRepo: oldest ? repoOut(oldest) : null,
   };
   return finish(model);

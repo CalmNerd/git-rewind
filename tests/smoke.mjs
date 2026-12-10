@@ -42,12 +42,12 @@ async function mockGitHub(page, { status = 200 } = {}) {
     if (url.pathname === `/users/${demo.DEMO_LOGIN}/events/public`) return json(url.searchParams.get('page') === '1' ? raw.events : []);
     if (url.pathname === '/search/issues') {
       const q = url.searchParams.get('q');
-      const n = q.includes('is:merged') ? raw.search.prsMerged : q.includes('-user:') ? raw.search.prsExternal : q.includes('type:issue') ? raw.search.issues : raw.search.prs;
+      const n = q.includes('2025-01-01') ? raw.search.prsPrev : q.includes('is:merged') ? raw.search.prsMerged : q.includes('-user:') ? raw.search.prsExternal : q.includes('type:issue') ? raw.search.issues : raw.search.prs;
       return json({ total_count: n, items: [] });
     }
     return json({ message: 'unmocked ' + url.pathname }, 404);
   });
-  await page.route('https://github-contributions-api.jogruber.de/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ total: {}, contributions: raw.calendar.map((d) => ({ ...d, level: 0 })) }) }));
+  await page.route('https://github-contributions-api.jogruber.de/**', (route) => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ total: {}, contributions: (new URL(route.request().url()).searchParams.get('y') === '2025' ? raw.prevCalendar : raw.calendar).map((d) => ({ ...d, level: 0 })) }) }));
   return seen;
 }
 
@@ -69,10 +69,13 @@ async function newPage(opts = {}) {
   await page.click('#public-form button[type=submit]');
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
   const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model }));
-  ok(r.pages.length === 12, `public story has 11 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
+  ok(r.pages.length === 15, `public story has 14 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
   ok(r.m.totals.contributions === demo.demoCalendar().filter((d) => d.date <= r.m.derived.days.at(-1).date).reduce((a, d) => a + d.count, 0), 'public contributions come from the calendar');
   ok(r.m.totals.prs === 84 && r.m.stars.total === 3150, 'public PRs and stars come from search and repos');
   ok(!seen.some((s) => s.includes('graphql')), 'public mode never calls GraphQL');
+  ok(r.m.prev && r.m.prev.contributions > 0 && r.m.prev.prs === 51, 'public 2025 vs 2026 comes from last year\'s calendar and search');
+  ok(r.pages.includes('wild') && r.pages.includes('twist') && r.pages.includes('hours'), 'public mode has the comparison, plot twist and rhythm pages');
+  ok(!(await page.$('.w26-nowplaying:not(.is-closed)')) && !(await page.$('#pager .w26-ranklist .w26-eq')), 'no music player UI in the story');
   ok(new URL(page.url()).searchParams.get('u') === demo.DEMO_LOGIN, 'public story is linkable with ?u=');
   for (let i = 1; i < r.pages.length; i++) await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(600);
@@ -96,7 +99,7 @@ async function newPage(opts = {}) {
   await page.click('#token-form button[type=submit]');
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
   const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model, html: document.querySelector('#pager').innerHTML }));
-  ok(r.pages.length === 14, `connected story has 13 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
+  ok(r.pages.length === 15, `connected story has 14 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
   ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.html), 'private repo names and PR titles never render');
   ok(r.html.includes('A private repo'), 'private repos render masked');
   ok(r.m.hours && r.m.hours.samples > 300, 'coding hours come from commit history');
@@ -123,6 +126,16 @@ async function newPage(opts = {}) {
   }));
   ok(r.story.includes('billing-core'), 'opted in: private repo names show in the story');
   ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.card), 'opted in: share card still hides private names');
+  // Download a page from the share corner while names are shown: the image is rebuilt from the masked model.
+  for (let i = 0; i < 4; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); }
+  const id = await page.evaluate(() => document.querySelector('#story').dataset.page);
+  const sec = page.locator(`#pager > section[data-page="${id}"]`);
+  await sec.locator('.rw-sharectl > button').click();
+  const html = await page.evaluate(() => { let seen = ''; const mo = new MutationObserver(() => { const c = document.getElementById('rw-capture'); if (c && c.innerHTML) seen += c.innerHTML; }); mo.observe(document.body, { childList: true, subtree: true }); window.__cap = () => { mo.disconnect(); return seen; }; return true; });
+  const [dl] = await Promise.all([page.waitForEvent('download'), sec.locator('[data-menu=download]').click()]);
+  ok(dl.suggestedFilename() === `git-rewind-2026-octo-demo-${id}.png`, `share corner downloads the page (${dl.suggestedFilename()})`);
+  const captured = await page.evaluate(() => window.__cap());
+  ok(captured.length > 0 && !/billing-core|acme-inc|secret-side-project/.test(captured) && captured.includes('rw-capfoot'), 'page download is masked and carries the logo footer');
   ok(page.errors.length === 0, 'no page errors with private names shown ' + page.errors.join(' | '));
 }
 

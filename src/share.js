@@ -1,6 +1,6 @@
 // Share card export: draws the 9:16 card at 1080 x 1920 on a canvas, matching the on-screen .w26-sharecard
 // (293.4 x 521.3 pt), and saves or shares it as a PNG.
-import { BRAND } from './config.js';
+import { siteName } from './config.js';
 import { fmt, sized } from './util.js';
 
 const W = 1080, H = 1920, K = W / 293.4;
@@ -94,34 +94,54 @@ export async function renderShareCard(m) {
   lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, colW), colX[1], (434 + i * 18) * K));
 
   // Foot: the mark disc and the lockup.
-  const fy = H - 16 * K - 9 * K;
-  ctx.beginPath(); ctx.arc(colX[0] + 9 * K, fy, 9 * K, 0, Math.PI * 2); ctx.fill();
+  const fy = H - 16 * K - 9 * K, mx = colX[0] + 9 * K, r = 9 * K;
+  drawMark(ctx, mx, fy, r);
+  ctx.fillStyle = key;
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   ctx.font = `900 ${10 * K}px Archivo, "Arial Black", sans-serif`;
   ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.fillText(`${BRAND.toUpperCase()} ${m.year}`, W - 0.075 * W, fy);
+  ctx.fillText(siteName().toUpperCase(), W - 0.075 * W, fy);
   return canvas;
 }
 
+// The logo: a white disc with two rewind triangles (assets/mark.svg), drawn at any size.
+export function drawMark(ctx, cx, cy, r) {
+  const k = r / 16;
+  ctx.save();
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#1c1c1c'; ctx.translate(cx - r, cy - r);
+  ctx.beginPath(); ctx.moveTo(15.2 * k, 10.4 * k); ctx.lineTo(15.2 * k, 21.6 * k); ctx.lineTo(7.6 * k, 16 * k); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(24.4 * k, 10.4 * k); ctx.lineTo(24.4 * k, 21.6 * k); ctx.lineTo(16.8 * k, 16 * k); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
 const fileName = (m) => `git-rewind-${m.year}-${m.user.login}.png`;
+
+export function saveBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+// Native share sheet with the image where the browser can; otherwise a download. Returns what happened.
+export async function shareBlob(blob, name, text) {
+  const file = new File([blob], name, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
+  }
+  saveBlob(blob, name);
+  return 'downloaded';
+}
 const toBlob = (c) => new Promise((r) => c.toBlob(r, 'image/png'));
 
 export async function downloadCard(m) {
   const blob = await toBlob(await renderShareCard(m));
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = fileName(m);
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  saveBlob(blob, fileName(m));
   return blob;
 }
 
 export async function shareCard(m) {
   const blob = await toBlob(await renderShareCard(m));
-  const file = new File([blob], fileName(m), { type: 'image/png' });
-  const text = `My ${m.year} in code: ${m.archetype.name}. ${fmt(m.totals.contributions ?? m.totals.contributionsEstimate)} contributions.`;
-  if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], text }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'cancelled'; }
-  }
-  await downloadCard(m);
-  return 'downloaded';
+  return shareBlob(blob, fileName(m), `My ${m.year} in code: ${m.archetype.name}. ${fmt(m.totals.contributions ?? m.totals.contributionsEstimate)} contributions.`);
 }

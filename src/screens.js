@@ -1,6 +1,6 @@
 // One builder per page. Each returns a page spec { html, now?, staged? } or a fallback page when its data is missing.
 // Pages follow the study's grammar: hero rises, siblings at 100 ms, body fades at 800 ms, timer, then controls.
-import { BRAND } from './config.js';
+import { siteName } from './config.js';
 import { esc, fmt, pct, plural, MONTHS, DAYS, hourLabel, sized } from './util.js';
 
 const R = (kind = '') => (kind ? ` data-reveal="${kind}"` : ' data-reveal');
@@ -30,12 +30,19 @@ export function opening(m) {
   });
 }
 
-function rankRows(rows, { active = 0, hint = '' } = {}) {
+const ICONS = {
+  code: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6 2 12l6 6M16 6l6 6-6 6"/></svg>',
+  star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M12 1.5 14.6 9.4 22.5 12 14.6 14.6 12 22.5 9.4 14.6 1.5 12 9.4 9.4z"/></svg>',
+  commit: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M1.5 12h6.3M16.2 12h6.3"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>',
+};
+
+function rankRows(rows, { active = 0, hint = '', icon = 'code' } = {}) {
   return `<ol class="w26-ranklist rw-ranklist">${rows.map((r, i) => `
     <li class="${i === active ? 'is-active' : ''}"${R()}>
       <span class="w26-ranklist__n">${i + 1}</span>
       <span class="w26-ranklist__t">${esc(r.name)}</span>
-      ${i === active ? '<span class="w26-eq w26-eq--row"></span>' : `<span class="rw-val">${esc(r.value ?? '')}</span>`}
+      ${i === active ? `<span class="rw-rowicon">${ICONS[icon]}</span>` : `<span class="rw-val">${esc(r.value ?? '')}</span>`}
       ${i === active ? `<span class="w26-ranklist__hint">${esc(hint || r.hint || r.value || '')}</span>` : ''}
     </li>`).join('')}</ol>`;
 }
@@ -54,7 +61,7 @@ export function dna(m, theme = 'coral') {
   const hint = top.share >= 0.4 ? `Your relationship with ${top.name} is getting serious`
     : langs.length >= 5 ? 'A little bit of everything' : `${pct(top.share)} of the year`;
   return page({
-    id: 'dna', theme, glows: true, timer: 3400, now: [top.name, `${pct(top.share)} of your code`],
+    id: 'dna', theme, glows: true, timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>Your programming DNA</h2>
       ${rankRows(langs.map((l) => ({ name: l.name, value: pct(l.share) })), { hint: `${pct(top.share)} · ${hint}` })}
@@ -193,7 +200,7 @@ export function yearInMoves(m) {
   });
 }
 
-export function greatestHits(m, theme = 'coral') {
+export function greatestHits(m) {
   const repos = m.topRepos.slice(0, 5);
   if (!repos.length) return null;
   const byStars = m.topReposBasis === 'stars';
@@ -202,10 +209,10 @@ export function greatestHits(m, theme = 'coral') {
   const top = repos[0];
   const hint = byActivity ? `${plural(top.commits, 'commit')} · ${plural(top.prs, 'PR')}` : byStars ? `★ ${fmt(top.stars)} stars${top.language ? ` · ${top.language}` : ''}` : `Last pushed ${shortDate(top.pushed.slice(0, 10))}`;
   return page({
-    id: 'hits', theme, glows: true, timer: 3400, now: [top.name, top.language || 'Your #1'],
+    id: 'hits', theme: 'gold', art: 'stars', timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>${byStars || byActivity ? 'Your greatest hits' : 'Your most-touched repos'}</h2>
-      ${rankRows(repos.map((r) => ({ name: r.name, value: value(r) })), { hint })}
+      ${rankRows(repos.map((r) => ({ name: r.name, value: value(r) })), { hint, icon: byStars ? 'star' : byActivity ? 'commit' : 'code' })}
       ${note(byActivity ? 'Ranked by commits and pull requests' : byStars ? 'Ranked by stars' : 'Ranked by your latest pushes', 900)}`,
   });
 }
@@ -217,7 +224,7 @@ export function openSourceAura(m) {
     if (!r) return null;
     const age = new Date().getUTCFullYear() - new Date(r.created).getUTCFullYear();
     return page({
-      id: 'osaura', theme: 'coral', art: 'rings', timer: 2800,
+      id: 'osaura', theme: 'gold', art: 'stars', timer: 2800,
       body: `<p class="w26-eyebrow"${R()}>Your longest-running idea</p>
         <h2 class="w26-h w26-h--light"${R('title')}><b>${esc(r.name)}</b><br>${age >= 1 ? `turned ${plural(age, 'year')} old` : 'is brand new'}</h2>
         <p class="w26-body"${R('fade')}>Stars come and go. Repos that stick around are the real flex.</p>`,
@@ -225,7 +232,7 @@ export function openSourceAura(m) {
   }
   const line = s.total >= 1000 ? 'Your repositories had a pretty good year.' : s.total >= 50 ? 'People noticed.' : 'Every star is a stranger saying thanks.';
   return page({
-    id: 'osaura', theme: 'coral', art: 'rings', timer: 3600,
+    id: 'osaura', theme: 'gold', art: 'stars', timer: 3600,
     body: `<p class="w26-eyebrow"${R()}>Your open source aura</p>
       <h2 class="w26-h w26-h--light"${R('title')}>Your repos have collected<br><b>${plural(s.total, 'star')}</b></h2>
       <dl class="w26-stats rw-stats"${R()}>
@@ -282,7 +289,7 @@ export function timeline(m) {
   return page({
     id: 'timeline', theme: 'lilac', glows: true, timer: 3400, bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>You started ${plural(c.length, 'new repo')}</h2>
-      ${rankRows(rows, { hint: `Born in ${MONTHS[new Date(c[0].created).getUTCMonth()]}${c[0].language ? ` · ${c[0].language}` : ''}` })}
+      ${rankRows(rows, { icon: 'plus', hint: `Born in ${MONTHS[new Date(c[0].created).getUTCMonth()]}${c[0].language ? ` · ${c[0].language}` : ''}` })}
       ${c.length > starred && starred > 0 ? `<p class="w26-body"${R('fade')}>You created more repositories than got starred. Builders build.</p>` : ''}
       ${note('Newest first', 1000)}`,
   });
@@ -303,7 +310,7 @@ export function mainCharacter(m) {
   if (!r) return null;
   const initials = r.masked ? '🔒' : r.name.replace(/[^A-Za-z0-9]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return page({
-    id: 'main', theme: 'coral', art: 'rings', timer: 3600, now: [r.name, r.language || 'Your #1 repo'],
+    id: 'main', theme: 'coral', art: 'rings', timer: 3600,
     bodyCls: 'w26-story__body--top rw-mainpage',
     body: `<div class="rw-repo-cover"${R('tile')}><span>${esc(initials)}</span><small>${esc(r.language || '')}</small></div>
       <div class="w26-songmeta">
@@ -474,7 +481,7 @@ export function shareCardHTML(m, { langs, repos, big }) {
     <div class="w26-sharecard__cols"><div><h4>Top Languages</h4><ol>${(langs.length ? langs : [{ name: '–' }]).map((l, i) => `<li>${i + 1} ${esc(l.name)}</li>`).join('')}</ol></div>
       <div><h4>Top Repos</h4><ol>${(repos.length ? repos : [{ name: '–' }]).map((r, i) => `<li>${i + 1} ${esc(r.name)}</li>`).join('')}</ol></div></div>
     <div class="w26-sharecard__stats"><div><h4>Contributions</h4><p class="w26-sharecard__big">${fmt(big)}</p></div><div><h4>Dev type</h4><p class="w26-sharecard__big">${esc(m.archetype.name.replace(/^The /, ''))}</p></div></div>
-    <span class="w26-sharecard__foot">${esc(BRAND.toUpperCase())} ${m.year}</span>
+    <span class="w26-sharecard__foot">${esc(siteName().toUpperCase())}</span>
   </div>`;
 }
 
@@ -485,12 +492,15 @@ export function publicStory(m) {
     identity(m),
     yearInMoves(m),
     dna(m, 'coral'),
-    greatestHits(m, 'coral') || openSourceAura(m),
+    greatestHits(m) || openSourceAura(m),
     openSourceAura(m),
     calendarPage(m, 'lime'),
+    plotTwist(m),
+    hoursPage(m),
     community(m),
     personality(m),
     timeline(m),
+    wild(m),
     aura(m),
     sharePage(m),
   ].filter(Boolean).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i);
@@ -502,8 +512,9 @@ export function connectedStory(m, shareModel = m) {
     universe(m) || yearInMoves(m),
     dna(m, 'coral'),
     mainCharacter(m),
+    greatestHits(m),
+    openSourceAura(m),
     calendarPage(m, 'lime'),
-    greatestHits(m, 'lime'),
     plotTwist(m),
     hoursPage(m),
     personality(m),

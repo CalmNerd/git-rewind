@@ -217,3 +217,15 @@ labelled "based on public activity".
 5. `src/screens.js`: one builder per page with its fallbacks.
 6. `src/share.js`: share page, canvas export, Web Share.
 7. Fixtures and a Playwright smoke test that runs both modes end to end with the network mocked.
+
+## 11. Changes after the first review
+
+- **No music player idioms.** The now-playing pill and the list equaliser are gone. The active row of a list carries a
+  code glyph instead: `</>` for languages, a star for repos ranked by stars, a commit node for repos ranked by activity.
+- **Public mode grew to 14 pages + share.** It now also has the plot twist, the coding rhythm (from public pushes) and
+  2025 vs 2026 (last year's public calendar plus a 2025 PR search).
+- **Gold stars theme.** A fourth theme (`gold`) and a sixth field kind (`stars`, in `src/fields.js`) for the pages that
+  count stars: Greatest hits and Open source aura, in both modes.
+- **Every page can be shared.** A Share control mirrors Next in the bottom right and opens Download this page, Copy link
+  and Share. Page images are rebuilt off screen from the masked model at 1005 × 2185 with a footer: the logo on the left,
+  the site name on the right (`SITE_NAME` in `src/config.js`). The share card uses the same footer.

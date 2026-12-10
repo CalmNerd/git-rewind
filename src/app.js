@@ -5,7 +5,8 @@ import { fetchPublic } from './github/public.js';
 import { fetchConnected } from './github/connected.js';
 import { fromPublic, fromConnected } from './model.js';
 import { publicStory, connectedStory } from './screens.js';
-import { downloadCard, shareCard } from './share.js';
+import { downloadCard, shareCard, renderShareCard, saveBlob, shareBlob } from './share.js';
+import { capturePage } from './capture.js';
 import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
 const W26 = window.W26;
@@ -111,7 +112,7 @@ async function start(req) {
     // Let the loading page breathe for a moment: a rewind should feel like one.
     const wait = RM ? 0 : Math.max(0, 1400 - (performance.now() - t0));
     await new Promise((r) => setTimeout(r, wait));
-    play(model, shareModel || model);
+    play(model, shareModel || model, req.page);
   } catch (err) {
     fail(err);
   }
@@ -125,8 +126,10 @@ function teardown() {
   current = null;
 }
 
-function play(model, shareModel = model) {
+function play(model, shareModel = model, startId = null) {
   const pages = model.mode === 'public' ? publicStory(model) : connectedStory(model, shareModel);
+  // Downloads are rebuilt from the masked model, so a page image never carries private names.
+  const safePages = shareModel === model ? pages : connectedStory(shareModel, shareModel);
   const pagerEl = $('#pager');
   pagerEl.innerHTML = pages.map((p) => p.html).join('');
   window.__rewind = { model, pages: pages.map((p) => p.id) }; // handy for tests and debugging
@@ -142,8 +145,12 @@ function play(model, shareModel = model) {
   const stops = [];
   let staged = null, hintTimer = 0, hint = null, swiped = false;
 
+  addShareControls(sections, model);
+  const startAt = Math.max(0, pages.findIndex((p) => p.id === startId));
   const pager = W26.Pager(pagerEl, {
+    start: startAt,
     onChange(i, el) {
+      closeMenus(pagerEl);
       const spec = pages[i];
       if (spec.now) bar.nowPlaying.open(spec.now[0], spec.now[1]); else bar.nowPlaying.close();
       if (staged) { staged.stop(); staged = null; }
@@ -189,7 +196,7 @@ function play(model, shareModel = model) {
   pagerEl.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   pagerEl.addEventListener('click', (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; // that was a swipe
-    if (e.target.closest('button, a, input, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint')) return;
+    if (e.target.closest('button, a, input, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu')) return;
     const r = pagerEl.getBoundingClientRect();
     if (e.clientX - r.left < r.width / 3) pager.prev(); else pager.next();
   });
@@ -216,6 +223,31 @@ function play(model, shareModel = model) {
   stops.push(() => clearTimeout(hintTimer));
 
   // Share page actions.
+  // The share corner on every page: Download this page, Copy link, Share.
+  pagerEl.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.rw-sharectl > .w26-iconbtn');
+    const item = e.target.closest('.rw-menu [data-menu]');
+    if (!btn && !item && !e.target.closest('.rw-menu')) { closeMenus(pagerEl); return; }
+    e.stopPropagation();
+    if (btn) { const menu = btn.parentNode.querySelector('.rw-menu'); const open = menu.hidden; closeMenus(pagerEl); menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); return; }
+    if (!item) return;
+    const id = pages[pager.index()].id, act = item.dataset.menu, label = item.textContent;
+    const name = `git-rewind-${model.year}-${model.user.login}-${id}.png`;
+    try {
+      if (act === 'copy') {
+        await navigator.clipboard.writeText(linkFor(model, id));
+        item.textContent = 'Link copied';
+      } else {
+        item.textContent = 'Drawing…';
+        const blob = id === 'share' ? await new Promise((r) => renderShareCard(shareModel).then((c) => c.toBlob(r, 'image/png')))
+          : await capturePage(safePages.find((p) => p.id === id).html, { fitText });
+        if (act === 'download') { saveBlob(blob, name); item.textContent = 'Saved'; }
+        else { const r = await shareBlob(blob, name, `My ${model.year} in code.`); item.textContent = r === 'shared' ? 'Shared' : r === 'downloaded' ? 'Saved' : label; }
+      }
+    } catch (err) { console.error(err); item.textContent = 'Try again'; }
+    setTimeout(() => { item.textContent = label; closeMenus(pagerEl); }, 1400);
+  }, true);
+
   const sharePage = pagerEl.querySelector('[data-page="share"]');
   sharePage?.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-act]');
@@ -226,7 +258,7 @@ function play(model, shareModel = model) {
     try {
       if (act === 'download') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
       if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
-      if (act === 'copy') { await navigator.clipboard.writeText(`${location.origin}${location.pathname}?u=${encodeURIComponent(model.user.login)}`); b.textContent = 'Copied'; }
+      if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model)); b.textContent = 'Copied'; }
       if (act === 'replay') { pager.go(0); return; }
       if (act === 'home') { history.pushState(null, '', location.pathname); teardown(); show('landing'); return; }
     } catch (err) {
@@ -237,6 +269,36 @@ function play(model, shareModel = model) {
 
   current = { model, pager, sound, stop: stops };
   pagerEl.focus({ preventScroll: true });
+}
+
+const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.2M6.8 8.4 12 3.2l5.2 5.2M5 12.5v7.3h14v-7.3"/></svg>';
+
+// A public story links to itself (and the page); a connected story is private, so its link is the site.
+function linkFor(model, pageId) {
+  const base = `${location.origin}${location.pathname}`;
+  if (model.mode !== 'public') return base;
+  return `${base}?u=${encodeURIComponent(model.user.login)}${pageId && pageId !== 'opening' ? `&p=${encodeURIComponent(pageId)}` : ''}`;
+}
+
+function addShareControls(sections, model) {
+  const canShare = !!navigator.share;
+  for (const s of sections) {
+    let row = s.querySelector('.w26-controls');
+    if (!row) { row = document.createElement('div'); row.className = 'w26-controls is-in'; s.appendChild(row); }
+    const ctl = document.createElement('div');
+    ctl.className = 'rw-sharectl';
+    ctl.innerHTML = `<span class="w26-next__label">Share</span><button class="w26-iconbtn" aria-label="Share this page" aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}</button>
+      <div class="rw-menu" role="menu" hidden>
+        <button role="menuitem" data-menu="download">Download this page</button>
+        <button role="menuitem" data-menu="copy">${model.mode === 'public' ? 'Copy link to this page' : 'Copy link to the site'}</button>
+        ${canShare ? '<button role="menuitem" data-menu="share">Share…</button>' : ''}
+      </div>`;
+    row.appendChild(ctl);
+  }
+}
+function closeMenus(root) {
+  root.querySelectorAll('.rw-menu').forEach((m) => { m.hidden = true; });
+  root.querySelectorAll('.rw-sharectl > .w26-iconbtn').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 }
 
 // Shrink [data-fit] text until it fits its box (data-fit holds the smallest size in px). Vertical text checks height.
@@ -283,7 +345,7 @@ function stagedCount(el) {
 function route() {
   const q = new URLSearchParams(location.search);
   if (q.get('demo')) return start({ mode: 'demo', which: q.get('demo') === 'public' ? 'public' : 'connected' });
-  if (q.get('u')) return start({ mode: 'public', login: q.get('u') });
+  if (q.get('u')) return start({ mode: 'public', login: q.get('u'), page: q.get('p') });
   teardown();
   show('landing');
 }

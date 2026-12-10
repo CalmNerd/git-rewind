@@ -14,3 +14,12 @@ export function yearRange(year = YEAR, now = new Date()) {
   const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
   return { from, to, running, label: running ? `Jan 1 to ${fmt(to)}` : `All of ${year}` };
 }
+
+// The name printed on the right of every downloaded image. Set SITE_NAME to the real domain once there is one;
+// until then the host the page is served from is used, or the brand on localhost.
+export const SITE_NAME = '';
+export function siteName() {
+  if (SITE_NAME) return SITE_NAME;
+  const h = location.host;
+  return h && !/^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(h) ? h : BRAND;
+}

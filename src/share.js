@@ -118,9 +118,9 @@ function loadMark() {
 export async function drawMark(ctx, cx, cy, r, { disc = false } = {}) {
   const img = await loadMark();
   if (disc) {
-    // The soft white-to-lilac disc the logo sits on in shared images.
-    const g = ctx.createRadialGradient(cx - r * 0.4, cy - r * 0.5, 0, cx - r * 0.4, cy - r * 0.5, r * 1.9);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.8, '#c9c4fb');
+    // The white-to-lilac disc, darker on the right, the logo sits on in shared images.
+    const g = ctx.createLinearGradient(cx - r, cy - r * 0.27, cx + r, cy + r * 0.27); // lighter left, darker right
+    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#cfc9fd'); g.addColorStop(1, '#6a5ce0');
     ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
     r *= 0.68;
   }

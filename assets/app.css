@@ -16,7 +16,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-brand .rw-mark { width: 40px; height: 40px; }
 .rw-brand { font-size: 17px; }
 /* the logo on a soft disc: download footers and the share card */
-.rw-mark--disc { border-radius: 50%; background: url(mark.svg) center / 68% no-repeat, radial-gradient(circle at 30% 25%, #ffffff, #c9c4fb 80%); }
+.rw-mark--disc { border-radius: 50%; background: url(mark.svg) center / 68% no-repeat, linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%); }
 .rw-landing__eyebrow { margin-bottom: 18px; }
 .rw-landing__h { margin: 0; font-weight: 900; font-size: clamp(36px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--key); }
 .rw-landing__h span { font-weight: 450; letter-spacing: 0; }
@@ -214,7 +214,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capfoot .rw-mark { width: 44px; height: 44px; }
 
 /* share card foot: the logo on the left, the site name on the right */
-.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / 68% no-repeat, radial-gradient(circle at 30% 25%, #ffffff, #c9c4fb 80%); border-radius: 50%; width: 28px; height: 28px; }
+.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / 68% no-repeat, linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%); border-radius: 50%; width: 28px; height: 28px; }
 .is-capture .w26-card__face--back { display: none !important; }
 
 /* ---------- round 4 ---------- */

@@ -52,7 +52,7 @@ export function dna(m, theme = 'coral') {
   const langs = m.languages.slice(0, 5);
   if (!langs.length) {
     return page({
-      id: 'dna', theme, art: 'blobs', timer: 2600,
+      id: 'dna', theme, art: 'helix', timer: 2600,
       body: `<p class="w26-eyebrow"${R()}>Your programming DNA</p>
         <h2 class="w26-h"${R('title')}>Plain text,<br>pure intent</h2>
         <p class="w26-body"${R('fade')}>Your repos kept their languages to themselves. Docs, configs and ideas count too.</p>`,
@@ -62,7 +62,7 @@ export function dna(m, theme = 'coral') {
   const hint = top.share >= 0.4 ? `Your relationship with ${top.name} is getting serious`
     : langs.length >= 5 ? 'A little bit of everything' : `${pct(top.share)} of the year`;
   return page({
-    id: 'dna', theme, glows: true, timer: 3400,
+    id: 'dna', theme, art: 'helix', timer: 3400,
     bodyCls: 'w26-story__body--top rw-listpage',
     body: `<h2 class="w26-h w26-h--sm rw-listtitle"${R('title')}>Your programming DNA</h2>
       ${rankRows(langs.map((l) => ({ name: l.name, value: pct(l.share) })), { hint })}
@@ -229,7 +229,7 @@ export function openSourceAura(m) {
     if (!r) return null;
     const age = new Date().getUTCFullYear() - new Date(r.created).getUTCFullYear();
     return page({
-      id: 'osaura', theme: 'gold', art: 'stars', timer: 2800,
+      id: 'osaura', theme: 'gold', art: 'starsAlt', timer: 2800,
       body: `<p class="w26-eyebrow"${R()}>Your longest-running idea</p>
         <h2 class="w26-h w26-h--light"${R('title')}><b>${esc(r.name)}</b><br>${age >= 1 ? `turned ${plural(age, 'year')} old` : 'is brand new'}</h2>
         <p class="w26-body"${R('fade')}>Stars come and go. Repos that stick around are the real flex.</p>`,
@@ -237,7 +237,7 @@ export function openSourceAura(m) {
   }
   const line = s.total >= 1000 ? 'Your repositories had a pretty good year.' : s.total >= 50 ? 'People noticed.' : 'Every star is a stranger saying thanks.';
   return page({
-    id: 'osaura', theme: 'gold', art: 'stars', timer: 3600,
+    id: 'osaura', theme: 'gold', art: 'starsAlt', timer: 3600,
     body: `<p class="w26-eyebrow"${R()}>Your open source aura</p>
       <h2 class="w26-h w26-h--light"${R('title')}>Your repos have collected<br><b>${plural(s.total, 'star')}</b></h2>
       <dl class="w26-stats rw-stats"${R()}>

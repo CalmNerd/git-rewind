@@ -33,4 +33,44 @@
       return clamp(v, 0, 1);
     };
   };
+  // The same stars, set out differently, so the star-collection page doesn't repeat Greatest hits.
+  W26.fields.starsAlt = function (o) {
+    return W26.fields.stars(Object.assign({}, o, { stars: o.stars || [
+      { x: 20, y: -10, r: 260, rot: -0.25, spin: -0.012, amp: 1, ph: 0.4 },    // big star leaning in from the top left
+      { x: 352, y: 140, r: 90, rot: 0.4, spin: 0.022, amp: 0.85, ph: 2.1 },    // small one, top right
+      { x: 236, y: 960, r: 300, rot: 0.08, spin: 0.01, amp: 1, ph: 1.3 },      // big star rising from the bottom centre
+      { x: 46, y: 730, r: 88, rot: -0.4, spin: -0.03, amp: 0.9, ph: 3.0 },     // small, bottom left
+      { x: 372, y: 690, r: 58, rot: 0.6, spin: 0.035, amp: 0.8, ph: 0.2 },     // tiny, bottom right
+    ] }));
+  };
+  // "helix": a double strand twisting across the top band and the bottom third, for the Programming DNA page.
+  // Each strand swells as it turns toward you and thins as it turns away, so the bands read as a 3D twist.
+  W26.fields.helix = function (o) {
+    const bands = o.bands || [
+      { y: 34, tilt: -0.12, amp: 48, k: 0.0185, w: 36, speed: 0.07, ph: 0 },     // top band, above the title
+      { y: 800, tilt: 0.16, amp: 70, k: 0.0165, w: 50, speed: -0.06, ph: 1.4 },  // below the list, falling to the right
+    ];
+    const pitch = o.pitch || 40, cycle = o.loop || 4.6;
+    return function (X, Y, t) {
+      let v = 0;
+      for (const b of bands) {
+        const cy = b.y + (X - 201) * b.tilt;
+        for (const side of [0, Math.PI]) {
+          const a = X * b.k + TAU * b.speed * t + b.ph + side;
+          const sy = cy + b.amp * Math.sin(a);
+          const slope = b.tilt + b.amp * b.k * Math.cos(a);
+          const d = Math.abs(Y - sy) / Math.sqrt(1 + slope * slope);
+          const depth = 0.5 + 0.5 * Math.cos(a);                 // 1 in front, 0 behind
+          const w = b.w * (0.55 + 0.45 * depth);
+          if (d >= w * 1.3) continue;
+          const r = d / w;
+          const ripple = 0.84 + 0.16 * (0.5 + 0.5 * Math.cos(TAU * (d / pitch - t / cycle)));
+          const f = Math.pow(1 - smooth(0, 1, r), 0.7) * 0.92 + 0.08 * (1 - smooth(0.9, 1.3, r));
+          const val = (0.62 + 0.38 * depth) * f * ripple;
+          if (val > v) v = val;
+        }
+      }
+      return clamp(v, 0, 1);
+    };
+  };
 })();

@@ -1,0 +1,20 @@
+# Cloudflare Workers config. The site is static; worker/index.js adds per-page link previews and SEO tags.
+# Deploy: npm install && npx wrangler deploy   (see README, "Deploy")
+name = "git-rewind"
+main = "worker/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+# The Worker runs first for every request so it can tag the HTML; everything else is passed to the assets.
+run_worker_first = true
+
+[vars]
+# Set to your public address once you have one, e.g. "https://gitrewind.dev". Empty means the request's own origin.
+SITE_URL = ""
+# The name printed on preview images. Empty means the host of SITE_URL or of the request.
+SITE_NAME = ""
+
+# Optional secret, for more GitHub API headroom when drawing previews (public data only):
+#   npx wrangler secret put GITHUB_TOKEN

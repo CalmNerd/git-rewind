@@ -22,7 +22,43 @@ python3 -m http.server 8765
 # open http://localhost:8765/?demo=connected  the full connected story on demo data
 ```
 
-Deploy by serving the repository root from any static host (GitHub Pages works as is).
+The site also runs from any static host at the domain root, but link previews per page need the Worker below.
+
+## Deploy (Cloudflare Workers)
+
+`wrangler.toml` serves the repo as static assets and runs `worker/index.js` in front of it. The Worker adds:
+
+- **`/u/<login>/<page>` links.** Public stories copy these links. People who open one get the normal story. Link
+  crawlers (X, LinkedIn, Slack, iMessage) get that page's title and description, and an `og:image` of
+  `/og/<login>/<page>.png`.
+- **Preview images.** 1200 × 630 PNGs drawn with Satori (`workers-og`) from the person's public GitHub data, in the
+  story's fonts and theme colours. The data and the images are cached for a day.
+- **Token stories** never reach the server (the token stays in the browser), so their links are the site itself
+  with the generic preview `assets/og.jpg`. Nothing private is uploaded or stored.
+- **SEO.** The landing gets absolute canonical, Open Graph and Twitter tags and `WebApplication` structured data.
+  `/sitemap.xml` and `/robots.txt` are generated. `/u/` pages are `noindex, follow`, so search indexes the landing
+  rather than thousands of thin profile pages.
+
+```bash
+npm install
+npx wrangler login                     # once, opens the browser
+npx wrangler deploy                    # prints the workers.dev URL
+npx wrangler secret put GITHUB_TOKEN   # optional, recommended: see below
+```
+
+Then:
+
+1. Add your domain (Workers > git-rewind > Settings > Domains & Routes) and set `SITE_URL` in `wrangler.toml` to
+   it, e.g. `https://gitrewind.dev`, and deploy again. Canonical URLs, the sitemap and preview links use it.
+2. **GitHub token (optional).** Without one, previews share GitHub's 60 requests an hour per IP, and one new person
+   costs about 12 requests. A fine-grained token with no extra permissions (public data only) raises that to 5,000
+   an hour. If GitHub refuses, the preview falls back to `assets/og.jpg`; the story itself is unaffected.
+3. Submit `https://<your domain>/sitemap.xml` in Google Search Console, and check a link in LinkedIn's
+   [Post Inspector](https://www.linkedin.com/post-inspector/) or by pasting it into a draft post on X.
+
+Local check: `npx wrangler dev` serves the whole thing on http://localhost:8787. To see every preview card on the
+demo data without calling GitHub: `npx wrangler dev -c tests/preview.wrangler.toml --port 8788` and open
+`/og/<page>.png` (for example `/og/osaura.png`).
 
 ## Test
 
@@ -47,6 +83,8 @@ error and fallback paths.
 | `src/screens.js` | One builder per screen, each with its fallback |
 | `src/share.js` | 1080 × 1920 PNG export and Web Share |
 | `src/sound.js` | The generated coding soundtrack behind the sound button |
+| `src/preview.js` | The words on each page's link-preview card |
+| `worker/` | Cloudflare Worker: page links, preview images, SEO tags, sitemap |
 | `assets/w26/` | The design system (tokens, components, behaviours) the story is built on |
 
 ## Notes

@@ -2,10 +2,18 @@
 import { API, CALENDAR_API, yearRange } from '../config.js';
 import { ApiError } from '../util.js';
 
+// The browser never sets this. The link-preview Worker may, with its own server token, to get past the shared
+// 60-an-hour limit; it only ever reads public data.
+let serverToken = null;
+export function useServerToken(token) { serverToken = token || null; }
+
 async function rest(path, { optional = false } = {}) {
   let res;
   try {
-    res = await fetch(API + path, { headers: { Accept: 'application/vnd.github+json' } });
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (typeof document === 'undefined') headers['User-Agent'] = 'git-rewind-preview'; // GitHub requires one from servers
+    if (serverToken) headers.Authorization = `Bearer ${serverToken}`;
+    res = await fetch(API + path, { headers });
   } catch (e) {
     if (optional) return null;
     throw new ApiError('We could not reach GitHub. Check your connection and try again.', { kind: 'network' });

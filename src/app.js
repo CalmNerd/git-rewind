@@ -42,7 +42,7 @@ function initLanding() {
     const u = $('#username').value.trim().replace(/^@/, '').replace(/^https?:\/\/github\.com\//, '').split('/')[0];
     if (!/^[a-z\d](?:[a-z\d-]{0,38})$/i.test(u)) { $('#username').setCustomValidity('That does not look like a GitHub username.'); $('#username').reportValidity(); return; }
     unlockAudio();
-    history.pushState(null, '', `?u=${encodeURIComponent(u)}`);
+    history.pushState(null, '', PATH_LINKS ? `/u/${encodeURIComponent(u)}` : `?u=${encodeURIComponent(u)}`);
     start({ mode: 'public', login: u });
   });
   $('#username').addEventListener('input', (e) => e.target.setCustomValidity(''));
@@ -58,7 +58,7 @@ function initLanding() {
     if (t.length < 20) { $('#token').setCustomValidity('Paste a GitHub personal access token.'); $('#token').reportValidity(); return; }
     unlockAudio();
     $('#token').value = '';
-    history.pushState(null, '', location.pathname);
+    history.pushState(null, '', homePath());
     start({ mode: 'connected', token: t });
   });
   $('#token').addEventListener('input', (e) => e.target.setCustomValidity(''));
@@ -179,10 +179,10 @@ function play(model, shareModel = model, startId = null) {
   slot.innerHTML = `<span class="rw-topbrand"><span class="rw-mark" aria-hidden="true"></span>${BRAND}</span>`;
   slot.style.cursor = 'pointer';
   slot.setAttribute('role', 'link'); slot.setAttribute('aria-label', 'Home'); slot.tabIndex = 0;
-  const goHome = (e) => { e.stopPropagation(); history.pushState(null, '', location.pathname); teardown(); show('landing'); };
+  const goHome = (e) => { e.stopPropagation(); history.pushState(null, '', homePath()); teardown(); show('landing'); };
   slot.addEventListener('click', goHome);
   slot.addEventListener('keydown', (e) => { if (e.key === 'Enter') goHome(e); });
-  back.addEventListener('click', (e) => { e.stopPropagation(); if (pager.index() === 0) { history.pushState(null, '', location.pathname); teardown(); show('landing'); } else pager.prev(); });
+  back.addEventListener('click', (e) => { e.stopPropagation(); if (pager.index() === 0) { history.pushState(null, '', homePath()); teardown(); show('landing'); } else pager.prev(); });
   soundBtn.setAttribute('aria-label', 'Your coding soundtrack');
   // Sound is on by default. If the browser has not let audio start yet (a story opened from a link), the first
   // tap, swipe or key press starts it, unless that tap was on the sound button itself.
@@ -294,7 +294,7 @@ function play(model, shareModel = model, startId = null) {
       if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
       if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model)); b.textContent = 'Copied'; }
       if (act === 'replay') { pager.go(0); return; }
-      if (act === 'home') { history.pushState(null, '', location.pathname); teardown(); show('landing'); return; }
+      if (act === 'home') { history.pushState(null, '', homePath()); teardown(); show('landing'); return; }
     } catch (err) {
       console.error(err); b.textContent = 'Try again';
     }
@@ -308,10 +308,16 @@ function play(model, shareModel = model, startId = null) {
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.2M6.8 8.4 12 3.2l5.2 5.2M5 12.5v7.3h14v-7.3"/></svg>';
 
 // A public story links to itself (and the page); a connected story is private, so its link is the site.
+const homePath = () => location.pathname.replace(/\/u\/.*$/, '/');
+
+// Where the Worker runs, links are /u/<login>/<page>, which carry a preview image of that page; elsewhere ?u=&p=.
+const PATH_LINKS = document.querySelector('meta[name="rw-links"]')?.content === 'path';
 function linkFor(model, pageId) {
-  const base = `${location.origin}${location.pathname}`;
+  const base = PATH_LINKS ? `${location.origin}/` : `${location.origin}${homePath()}`;
   if (model.mode !== 'public') return base;
-  return `${base}?u=${encodeURIComponent(model.user.login)}${pageId && pageId !== 'opening' ? `&p=${encodeURIComponent(pageId)}` : ''}`;
+  const page = pageId && pageId !== 'opening' ? pageId : '';
+  if (PATH_LINKS) return `${base}u/${encodeURIComponent(model.user.login)}${page ? `/${page}` : ''}`;
+  return `${base}?u=${encodeURIComponent(model.user.login)}${page ? `&p=${encodeURIComponent(page)}` : ''}`;
 }
 
 function addShareControls(sections, model) {
@@ -386,6 +392,8 @@ function route() {
   const q = new URLSearchParams(location.search);
   if (q.get('demo')) return start({ mode: 'demo', which: q.get('demo') === 'public' ? 'public' : 'connected' });
   if (q.get('u')) return start({ mode: 'public', login: q.get('u'), page: q.get('p') });
+  const pretty = location.pathname.match(/\/u\/([^/]+)(?:\/([a-z]+))?\/?$/);
+  if (pretty) return start({ mode: 'public', login: decodeURIComponent(pretty[1]), page: pretty[2] || null });
   teardown();
   show('landing');
 }
@@ -393,8 +401,8 @@ function route() {
 function boot() {
   initLanding();
   $('#error-retry').addEventListener('click', () => (unlockAudio(), lastRequest ? start(lastRequest) : show('landing')));
-  $('#error-home').addEventListener('click', () => { history.pushState(null, '', location.pathname); show('landing'); });
-  $('#error-token').addEventListener('click', () => { history.pushState(null, '', location.pathname); show('landing'); $('#token-box').hidden = false; $('#token').focus(); });
+  $('#error-home').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); });
+  $('#error-token').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); $('#token-box').hidden = false; $('#token').focus(); });
   window.addEventListener('popstate', route);
   fit();
   route();

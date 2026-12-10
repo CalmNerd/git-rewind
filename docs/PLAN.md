@@ -229,3 +229,13 @@ labelled "based on public activity".
 - **Every page can be shared.** A Share control mirrors Next in the bottom right and opens Download this page, Copy link
   and Share. Page images are rebuilt off screen from the masked model at 1005 × 2185 with a footer: the logo on the left,
   the site name on the right (`SITE_NAME` in `src/config.js`). The share card uses the same footer.
+
+## 12. Link previews and SEO
+
+- Public page links are `/u/<login>/<page>`. A Cloudflare Worker (`worker/index.js`) serves the same story to
+  people and adds per-page title, description and an `og:image` drawn from public GitHub data (`worker/og.js`,
+  words from `src/preview.js`), cached for a day.
+- Token-mode links are the site itself with the generic `assets/og.jpg`; the token and private data never leave
+  the browser.
+- SEO: canonical, Open Graph, Twitter and `WebApplication` JSON-LD on the landing; `/sitemap.xml`, `/robots.txt`;
+  `/u/` pages are `noindex, follow`.

@@ -43,8 +43,8 @@
       { x: 372, y: 690, r: 58, rot: 0.6, spin: 0.035, amp: 0.8, ph: 0.2 },     // tiny, bottom right
     ] }));
   };
-  // "satin": soft diagonal folds of light, like fabric catching a lamp. No shapes, only light and shadow. Strongest
-  // in the top band and the bottom third, and nearly ground through the middle so the list stays easy to read.
+  // "satin": soft diagonal folds of light, like fabric catching a lamp. No shapes, only light and shadow. Only in
+  // the top band and the bottom third; the middle fades to ground so the list stays easy to read.
   W26.fields.satin = function (o) {
     const ang = o.angle != null ? o.angle : -0.62;                // folds rise to the right
     const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -66,7 +66,7 @@
       f /= n;
       // Light falls from the top right; the middle of the page stays near ground.
       const lit = 0.55 + 0.45 * smooth(-300, 420, X - Y * 0.35 + 140);
-      const mid = 1 - 0.6 * smooth(110, 260, Y) * (1 - smooth(580, 720, Y));
+      const mid = 1 - 0.96 * smooth(120, 240, Y) * (1 - smooth(650, 760, Y));   // near ground behind the list
       // Kept low on the ramp: deep indigo troughs and violet crests, the satin look, never the bright end.
       return clamp(f * lit * mid * (o.gain || 0.5), 0, 1);
     };

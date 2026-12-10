@@ -151,7 +151,7 @@ we add to totals and show as "plus N private contributions".
 Every field may be `null`. A `null` never renders as 0: the page picks its fallback instead.
 
 **Privacy rule (enforced in one place, `mask()` in `src/model.js`):** any repo with `isPrivate` becomes
-`{ name: "A private repo", private: true }` before it reaches the model. PR titles from private repos are dropped. No
+`{ name: "A private repo", private: true }` before it reaches the model. PR titles from private repos are dropped. In connected mode the person can opt in ("Show my private repo names in my story") to see their own private names in the story; the share card and PNG are always built from the masked model. No
 code, branch names or commit messages are ever requested.
 
 ## 5. Archetypes (from real metrics)

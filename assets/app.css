@@ -147,3 +147,6 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-aura { max-width: 262px; }
 .rw-sharecard .w26-sharecard__stats > div + div .w26-sharecard__big { white-space: normal; font-size: 16px; line-height: 18px; margin-top: 4px; }
 .rw-nw { white-space: nowrap; }
+.rw-check { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font: 400 14px/20px var(--font-body); color: var(--white); cursor: pointer; }
+.rw-check input { width: 16px; height: 16px; accent-color: var(--key); }
+.rw-check span { color: var(--white-muted); }

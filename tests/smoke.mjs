@@ -107,6 +107,25 @@ async function newPage(opts = {}) {
   ok(page.errors.length === 0, 'no page errors in connected mode ' + page.errors.join(' | '));
 }
 
+// 2b. Opt-in: private names show in the person's own story, never on the share card.
+{
+  const page = await newPage();
+  await mockGitHub(page);
+  await page.goto(BASE + '/');
+  await page.click('#token-toggle');
+  await page.fill('#token', 'ghp_testtoken_abcdefghijklmnop');
+  await page.check('#reveal-private');
+  await page.click('#token-form button[type=submit]');
+  await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  const r = await page.evaluate(() => ({
+    story: [...document.querySelectorAll('#pager > .w26-story:not([data-page=share])')].map((e) => e.innerHTML).join(''),
+    card: document.querySelector('[data-page=share]').innerHTML,
+  }));
+  ok(r.story.includes('billing-core'), 'opted in: private repo names show in the story');
+  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.card), 'opted in: share card still hides private names');
+  ok(page.errors.length === 0, 'no page errors with private names shown ' + page.errors.join(' | '));
+}
+
 // 3. Errors and fallbacks.
 {
   const page = await newPage();

@@ -301,7 +301,7 @@ export function universe(m) {
 export function mainCharacter(m) {
   const r = m.topRepos[0];
   if (!r) return null;
-  const initials = r.private ? '🔒' : r.name.replace(/[^A-Za-z0-9]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+  const initials = r.masked ? '🔒' : r.name.replace(/[^A-Za-z0-9]/g, ' ').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
   return page({
     id: 'main', theme: 'coral', art: 'rings', timer: 3600, now: [r.name, r.language || 'Your #1 repo'],
     bodyCls: 'w26-story__body--top rw-mainpage',
@@ -309,7 +309,7 @@ export function mainCharacter(m) {
       <div class="w26-songmeta">
         <p class="w26-eyebrow"${R()}>Your main character repo</p>
         <h2 class="w26-h"${R()}>${esc(r.name)}</h2>
-        <p class="w26-body w26-body--strong"${R()}>${esc(r.language || (r.private ? 'Private' : ''))}</p>
+        <p class="w26-body w26-body--strong"${R()}>${esc([r.language, r.private && !r.masked ? 'Private' : ''].filter(Boolean).join(' · ') || (r.private ? 'Private' : ''))}</p>
         <p class="w26-body"${R('fade')}${D(650)}>You spent a suspicious amount of time here: <b>${plural(r.commits, 'commit')}</b>${r.prs ? ` and <b>${plural(r.prs, 'pull request')}</b>` : ''}.</p>
       </div>`,
   });
@@ -496,7 +496,7 @@ export function publicStory(m) {
   ].filter(Boolean).filter((p, i, a) => a.findIndex((q) => q.id === p.id) === i);
 }
 
-export function connectedStory(m) {
+export function connectedStory(m, shareModel = m) {
   return [
     opening(m),
     universe(m) || yearInMoves(m),
@@ -511,6 +511,6 @@ export function connectedStory(m) {
     wins(m),
     wild(m),
     aura(m),
-    sharePage(m),
+    sharePage(shareModel),
   ].filter(Boolean);
 }

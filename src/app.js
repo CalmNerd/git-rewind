@@ -56,7 +56,7 @@ function initLanding() {
     if (t.length < 20) { $('#token').setCustomValidity('Paste a GitHub personal access token.'); $('#token').reportValidity(); return; }
     $('#token').value = '';
     history.pushState(null, '', location.pathname);
-    start({ mode: 'connected', token: t });
+    start({ mode: 'connected', token: t, reveal: $('#reveal-private').checked });
   });
   $('#token').addEventListener('input', (e) => e.target.setCustomValidity(''));
   $('#demo').addEventListener('click', () => { history.pushState(null, '', '?demo=connected'); start({ mode: 'demo', which: 'connected' }); });
@@ -93,10 +93,14 @@ async function start(req) {
   loading(label);
   const step = (s) => { $('#loading-step').textContent = s; };
   try {
-    let model;
+    let model, shareModel;
     const t0 = performance.now();
     if (req.mode === 'public') model = fromPublic(await fetchPublic(req.login, { year: YEAR, onStep: step }));
-    else if (req.mode === 'connected') model = fromConnected(await fetchConnected(req.token, { year: YEAR, onStep: step }));
+    else if (req.mode === 'connected') {
+      const raw = await fetchConnected(req.token, { year: YEAR, onStep: step });
+      model = fromConnected(raw, { revealPrivate: !!req.reveal });
+      shareModel = req.reveal ? fromConnected(raw) : model;
+    }
     else {
       const demo = await import('../fixtures/demo.js');
       const range = yearRange(YEAR, new Date(Date.UTC(2026, 11, 9, 12)));
@@ -105,7 +109,7 @@ async function start(req) {
     // Let the loading page breathe for a moment: a rewind should feel like one.
     const wait = RM ? 0 : Math.max(0, 1400 - (performance.now() - t0));
     await new Promise((r) => setTimeout(r, wait));
-    play(model);
+    play(model, shareModel || model);
   } catch (err) {
     fail(err);
   }
@@ -119,8 +123,8 @@ function teardown() {
   current = null;
 }
 
-function play(model) {
-  const pages = model.mode === 'public' ? publicStory(model) : connectedStory(model);
+function play(model, shareModel = model) {
+  const pages = model.mode === 'public' ? publicStory(model) : connectedStory(model, shareModel);
   const pagerEl = $('#pager');
   pagerEl.innerHTML = pages.map((p) => p.html).join('');
   window.__rewind = { model, pages: pages.map((p) => p.id) }; // handy for tests and debugging
@@ -194,8 +198,8 @@ function play(model) {
     const act = b.dataset.act;
     const label = b.textContent;
     try {
-      if (act === 'download') { b.textContent = 'Drawing…'; await downloadCard(model); b.textContent = 'Saved'; }
-      if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(model); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
+      if (act === 'download') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
+      if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
       if (act === 'copy') { await navigator.clipboard.writeText(`${location.origin}${location.pathname}?u=${encodeURIComponent(model.user.login)}`); b.textContent = 'Copied'; }
       if (act === 'replay') { pager.go(0); return; }
       if (act === 'home') { history.pushState(null, '', location.pathname); teardown(); show('landing'); return; }

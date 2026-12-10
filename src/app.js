@@ -319,6 +319,9 @@ function addShareControls(sections, model) {
     if (s.dataset.page === 'share') continue; // the summary card has its own Download, Share and Copy link
     let row = s.querySelector('.w26-controls');
     if (!row) { row = document.createElement('div'); row.className = 'w26-controls is-in'; s.appendChild(row); }
+    // The private-names switch lives in the footer line, centred between Next and Share.
+    const toggle = s.querySelector('.w26-story__body .rw-privtoggle');
+    if (toggle) row.appendChild(toggle);
     const ctl = document.createElement('div');
     ctl.className = 'rw-sharectl';
     ctl.innerHTML = `<span class="w26-next__label">Share</span><button class="w26-iconbtn" aria-label="Share this page" aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}</button>

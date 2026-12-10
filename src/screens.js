@@ -18,7 +18,7 @@ function page({ theme = 'lilac', art = '', glows = false, edge = false, timer = 
 
 // A private name the person can switch on in their own story: both forms are rendered, CSS shows one.
 const pn = (real, masked) => (masked == null ? esc(real) : `<span class="rw-pn"><span class="rw-pn__real">${esc(real)}</span><span class="rw-pn__mask">${esc(masked)}</span></span>`);
-const privToggle = (m) => (m.revealPrivate && m.hasPrivate ? `<label class="rw-privtoggle"><input type="checkbox" data-private-toggle> <span>Show my private repo names</span></label>` : '');
+const privToggle = (m) => (m.revealPrivate && m.hasPrivate ? `<label class="rw-privtoggle"><input type="checkbox" data-private-toggle checked> <span>Show my private repo names</span></label>` : '');
 
 const avatar = (m, size = 112) => `<img class="rw-avatar" src="${esc(sized(m.user.avatar, size * 2))}" alt="" width="${size}" height="${size}" crossorigin="anonymous"${R('tile')}>`;
 const firstName = (m) => esc((m.user.name || m.user.login).split(/\s+/)[0]);

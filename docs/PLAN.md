@@ -16,7 +16,7 @@ card, share card). Every number on screen comes from GitHub. Nothing is invented
 | Auth | None. Unauthenticated REST (60 req/h per IP, search 10/min) | Token, sent only to `api.github.com` from the browser |
 | Story | 11 pages + share card | 13 pages + share card |
 | Data | REST: user, repos, search (PRs, issues, commits), public events; contribution calendar from the public profile graph | GraphQL `contributionsCollection` for 2026 and 2025, repo languages, commit history samples |
-| Private work | Never seen | Counted in totals. Private repo **names are never shown**: they render as "A private repo" |
+| Private work | Never seen | Counted in totals. Private repo names show in the person's own story by default (an on-page switch hides them, rendering "A private repo"); they **never appear on the share card or any download** |
 
 Both modes produce the same normalised `Rewind` model (section 4), so they share one story engine, one look and one
 share card. When a piece of data is missing, the page swaps to another true story instead of showing a locked page.

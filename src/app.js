@@ -165,8 +165,8 @@ function play(model, shareModel = model, startId = null) {
     },
   });
 
-  // Private names: one switch, mirrored on every page that has one. Off at the start of every story.
-  pagerEl.classList.remove('show-private');
+  // Private names: one switch, mirrored on every page that has one. On at the start of every story.
+  pagerEl.classList.add('show-private');
   pagerEl.addEventListener('change', (e) => {
     if (!e.target.matches('[data-private-toggle]')) return;
     const on = e.target.checked;

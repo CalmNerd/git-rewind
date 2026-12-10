@@ -110,8 +110,7 @@ async function newPage(opts = {}) {
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
   const r = await page.evaluate(() => ({ pages: window.__rewind.pages, m: window.__rewind.model, html: [...document.querySelectorAll('#pager > section')].map((s) => { s.style.transform = 'none'; const t = s.innerText; s.style.transform = ''; return t; }).join('\n') }));
   ok(r.pages.length === 15, `connected story has 14 pages + share (got ${r.pages.length}: ${r.pages.join(', ')})`);
-  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(r.html), 'private repo names and PR titles are hidden by default');
-  ok(r.html.includes('A private repo'), 'private repos render masked');
+  ok(r.html.includes('billing-core'), 'private repo names show in the story by default');
   ok(r.m.hours && r.m.hours.samples > 300, 'coding hours come from commit history');
   ok(r.m.prev && r.m.prev.contributions > 0, '2025 comparison loaded');
   ok(!new URL(page.url()).search.includes('ghp_'), 'token never lands in the URL');
@@ -120,7 +119,7 @@ async function newPage(opts = {}) {
   ok(page.errors.length === 0, 'no page errors in connected mode ' + page.errors.join(' | '));
 }
 
-// 2b. Opt-in: private names show in the person's own story, never on the share card.
+// 2b. Private names show in the person's own story, never on the share card.
 {
   const page = await newPage();
   await mockGitHub(page);
@@ -130,8 +129,13 @@ async function newPage(opts = {}) {
   await page.click('#token-form button[type=submit]');
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
   ok(!(await page.$('#reveal-private')), 'the private-names switch is not on the token form');
+  ok(await page.evaluate(() => [...document.querySelectorAll('[data-private-toggle]')].every((c) => c.checked)), 'the switch starts on');
+  const storyText = () => page.evaluate(() => [...document.querySelectorAll('#pager > .w26-story:not([data-page=share])')].map((e) => { e.style.transform = 'none'; const t = e.innerText; e.style.transform = ''; return t; }).join(''));
   await page.evaluate(() => { const c = document.querySelector('[data-private-toggle]'); c.click(); });
-  ok(await page.evaluate(() => [...document.querySelectorAll('[data-private-toggle]')].every((c) => c.checked)), 'the switch on one page flips it on every page');
+  ok(await page.evaluate(() => [...document.querySelectorAll('[data-private-toggle]')].every((c) => !c.checked)), 'the switch on one page flips it on every page');
+  const off = await storyText();
+  ok(!/billing-core|acme-inc|secret-side-project|Secret billing/.test(off) && off.includes('A private repo'), 'switched off: private names are masked in the story');
+  await page.evaluate(() => { const c = document.querySelector('[data-private-toggle]'); c.click(); });
   const r = await page.evaluate(() => ({
     story: [...document.querySelectorAll('#pager > .w26-story:not([data-page=share])')].map((e) => { e.style.transform = 'none'; const t = e.innerText; e.style.transform = ''; return t; }).join(''),
     card: document.querySelector('[data-page=share]').innerHTML,

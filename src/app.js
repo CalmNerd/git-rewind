@@ -20,7 +20,7 @@ function show(name) {
   for (const v of views) $(`#${v}`).hidden = v !== name;
   document.body.dataset.view = name;
   // Intro to story: the intro stays on top while the first page builds underneath. Its logo sits exactly where
-  // the person's photo will be: the logo slides out to the left, then the photo slides in from the right.
+  // the person's photo will be: the logo slides out to the left, then the photo fades in.
   if (from === 'loading' && name === 'story' && !RM) {
     const intro = $('#loading');
     intro.hidden = false;

@@ -7,6 +7,7 @@ import { fromPublic, fromConnected } from './model.js';
 import { publicStory, connectedStory } from './screens.js';
 import { downloadCard, shareCard, renderShareCard, saveBlob, shareBlob } from './share.js';
 import { capturePage } from './capture.js';
+import { initLogoHover } from './logo.js';
 import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
 const W26 = window.W26;
@@ -442,6 +443,7 @@ function route() {
 
 function boot() {
   initLanding();
+  initLogoHover();
   showCount();
   $('#error-retry').addEventListener('click', () => (unlockAudio(), lastRequest ? start(lastRequest) : show('landing')));
   $('#error-home').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); });

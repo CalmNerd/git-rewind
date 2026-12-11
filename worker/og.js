@@ -49,9 +49,7 @@ export async function drawCard({ card, login, name, avatar, site: siteName, mark
     <div style="display:flex;position:absolute;left:0;top:0;width:1200px;height:630px;background-image:linear-gradient(90deg, rgba(28,28,28,0) 0%, rgba(28,28,28,0.55) 38%, rgba(28,28,28,0.75) 60%, rgba(28,28,28,0.3) 100%)"></div>
     <div style="display:flex;width:1200px;justify-content:space-between;align-items:center;padding:48px 64px 0 64px">
       <div style="display:flex;align-items:center">
-        <div style="display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:42px;background-image:linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%)">
-          <img src="${markUrl}" width="58" height="58"/>
-        </div>
+        <img src="${markUrl}" width="84" height="84"/>
         <div style="display:flex;margin-left:18px;font-family:Archivo;font-weight:900;font-size:28px;letter-spacing:0.02em">GIT REWIND</div>
       </div>
       <div style="display:flex;align-items:center">

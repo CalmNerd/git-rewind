@@ -99,9 +99,9 @@ export async function renderShareCard(m) {
   for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + w : w; if (ctx.measureText(t).width > fullW && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
   lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, fullW), colX[0], (427 + i * 21) * K));
 
-  // Foot: the mark disc, and the site name with its domain smaller and muted.
+  // Foot: the logo, and the site name with its domain smaller and muted.
   const fy = H - 16 * K - 13 * K, mx = colX[0] + 13 * K, r = 13 * K;
-  await drawMark(ctx, mx, fy, r, { disc: true });
+  await drawMark(ctx, mx, fy, r);
   const [site, domain] = siteParts();
   const right = W - 0.075 * W;
   ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
@@ -128,15 +128,8 @@ function loadMark() {
   });
   return markImg;
 }
-export async function drawMark(ctx, cx, cy, r, { disc = false } = {}) {
+export async function drawMark(ctx, cx, cy, r) {
   const img = await loadMark();
-  if (disc) {
-    // The white-to-lilac disc, darker on the right, the logo sits on in shared images.
-    const g = ctx.createLinearGradient(cx - r, cy - r * 0.27, cx + r, cy + r * 0.27); // lighter left, darker right
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#cfc9fd'); g.addColorStop(1, '#6a5ce0');
-    ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-    r *= 0.68;
-  }
   if (img) { ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2); return; }
   // Fallback when the file can't load: two rewind triangles in the key colour.
   const k = r / 12;

@@ -99,7 +99,7 @@ export async function renderShareCard(m) {
     ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
     ctx.fillText(title, x, 349 * K);
     ctx.font = `700 ${22 * K}px Figtree, sans-serif`;
-    ctx.fillText(fitText(ctx, value, maxW), x, 378 * K);
+    ctx.fillText(fitText(ctx, value, maxW), x, 375.5 * K); // same visible gap under the label as the lists above
   };
   const streak = m.derived?.longestStreak;
   stat(colX[0], 'Contributions', fmt(m.totals.contributions ?? m.totals.contributionsEstimate), colX[1] - colX[0] - 10 * K);

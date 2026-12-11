@@ -102,7 +102,11 @@ async function drawSummary({ card, th, g1, g2, g3, g4, fonts, login, name, avata
   const list = (title, items) => `<div style="display:flex;flex-direction:column;width:330px">${label(title)}${(items.length ? items : ['–']).map((t, i) => `<div style="display:flex;font-weight:700;font-size:24px;line-height:1.3;color:${key}">${i + 1} ${esc(t.length > 22 ? t.slice(0, 21) + '…' : t)}</div>`).join('')}</div>`;
   const stat = (title, value) => `<div style="display:flex;flex-direction:column">${label(title)}<div style="display:flex;font-weight:700;font-size:36px;line-height:1.05;color:${key}">${esc(value)}</div></div>`;
   const pitch = 16, cell = 13;
-  const graph = `<div style="display:flex">${card.weeks.map((w) => `<div style="display:flex;flex-direction:column;margin-right:${pitch - cell}px">${w.map((lv) => `<div style="display:flex;width:${cell}px;height:${cell}px;margin-bottom:${pitch - cell}px;border-radius:2px;background:${rgba(key, ALPHA[lv])}"></div>`).join('')}</div>`).join('')}</div>`;
+  // The graph is one SVG image rather than 371 boxes: far less layout work for each preview.
+  const gw = card.weeks.length * pitch - (pitch - cell), gh = 7 * pitch - (pitch - cell);
+  const rects = card.weeks.map((w, x) => w.map((lv, y) => `<rect x="${x * pitch}" y="${y * pitch}" width="${cell}" height="${cell}" rx="2" fill="${key}" fill-opacity="${ALPHA[lv]}"/>`).join('')).join('');
+  const graphSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${gw}" height="${gh}" viewBox="0 0 ${gw} ${gh}">${rects}</svg>`;
+  const graph = `<img width="${gw}" height="${gh}" src="data:image/svg+xml;base64,${btoa(graphSvg)}"/>`;
   const html = `
   <div style="display:flex;flex-direction:column;width:1200px;height:630px;background:#1c1c1c;position:relative;font-family:Figtree;color:#fff;overflow:hidden">
     <div style="display:flex;position:absolute;right:-300px;top:-340px;width:820px;height:820px;border-radius:50%;background-image:radial-gradient(circle, ${g4} 0%, ${g3} 22%, ${g2} 45%, ${g1} 62%, rgba(28,28,28,0) 72%)"></div>

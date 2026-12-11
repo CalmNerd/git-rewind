@@ -319,7 +319,7 @@ function play(model, shareModel = model, startId = null) {
     try {
       if (act === 'download') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
       if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
-      if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model)); b.textContent = 'Copied'; }
+      if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model, 'share')); b.textContent = 'Copied'; } // the summary's own link: its preview is the summary card
       if (act === 'replay') { pager.go(0); return; }
       if (act === 'home') { history.pushState(null, '', homePath()); teardown(); show('landing'); return; }
     } catch (err) {

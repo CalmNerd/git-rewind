@@ -35,6 +35,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 13.5px/18px var(--font-body); color: rgba(255, 255, 255, 0.4); }
 .rw-landing__foot a { color: rgba(255, 255, 255, 0.72); font-weight: 600; text-decoration: none; }
 .rw-landing__foot a:hover { color: var(--white); text-decoration: underline; }
+/* smallest screens: the disclaimer gets its own row */
+@media (max-width: 420px) { .rw-landing__note { display: block; margin-top: 2px; } .rw-landing__sep { display: none; } }
 .rw-landing__credit { display: block; margin-top: 3px; font-size: 12.4px; color: rgba(255, 255, 255, 0.28); }
 .rw-landing__credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.18); }
 .rw-landing [data-reveal] { transition-property: opacity, transform; }
@@ -212,7 +214,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capture *, .rw-capture *::before, .rw-capture *::after { transition: none !important; animation: none !important; }
 .is-capture .w26-controls, .is-capture .w26-timer, .is-capture .rw-hint, .is-capture .w26-dots--page, .is-capture .rw-actions, .is-capture .w26-sparkle { display: none !important; }
 .rw-capfoot { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 6; display: flex; align-items: center; justify-content: space-between; color: var(--white); font-family: var(--font-display); font-stretch: var(--stretch-display); font-size-adjust: var(--cap-adjust); font-weight: 900; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; }
-.rw-capfoot .rw-mark { width: 44px; height: 44px; }
+.rw-capfoot .rw-mark { width: 44px; height: 44px; background-image: url(mark-static.svg); } /* downloads: the still logo */
 
 /* share card foot: the logo on the left, the site name on the right */
 .rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / contain no-repeat transparent; border-radius: 0; width: 28px; height: 28px; }
@@ -287,15 +289,22 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-intro__logo { display: block; width: 112px; height: 112px; margin-bottom: 26px; background: url(mark.svg) center / contain no-repeat; filter: drop-shadow(0 0 28px var(--key-glow)); }
 .rw-intro .rw-intro__logo.is-in { animation: rw-breathe 2400ms var(--ease-in-out) 600ms infinite; }
 @keyframes rw-breathe { 50% { transform: scale(1.05); filter: drop-shadow(0 0 40px var(--key-glow)); } }
-/* Leaving: the words go first, so they never cross the first page's; the field and the logo stay a moment
-   longer, and the logo fades as the photo grows in under it. */
+/* Leaving: the words go first, so they never cross the first page's. Then the logo does what its own loop does:
+   it slides out to the left (ease-in, like the logo's exit), clipped to its spot, and the person's photo slides
+   in from the right into the same spot (ease-out, like the logo's entrance). The clip keeps room for the glow. */
 #loading.is-leaving { z-index: 50; pointer-events: none; background: transparent; }
 #loading.is-leaving .w26-story__art, #loading.is-leaving .w26-grain { animation: rw-fade-out 600ms var(--ease-out) forwards; }
 #loading.is-leaving .w26-story { background: transparent; }
 #loading.is-leaving .w26-story__body > :not(.rw-intro__logo) { animation: rw-fade-out 160ms linear forwards; }
-#loading.is-leaving .rw-intro__logo { animation: rw-logo-out 650ms var(--ease-out) forwards; }
+#loading.is-leaving .rw-intro__logo { background-image: url(mark-static.svg); animation: rw-slide-out 320ms cubic-bezier(0.55, 0, 0.8, 0.3) forwards; }
+.rw-handoff #story .rw-avatar { animation: rw-slide-in 480ms cubic-bezier(0.15, 0.85, 0.3, 1) 260ms both !important; }
 @keyframes rw-fade-out { to { opacity: 0; } }
-@keyframes rw-logo-out { 0% { opacity: 1; } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+@keyframes rw-slide-out {
+  from { transform: none; clip-path: inset(-60px -60px -60px -60px); }
+  to { transform: translateX(calc(-100% - 120px)); clip-path: inset(-60px -60px -60px calc(100% + 60px)); } }
+@keyframes rw-slide-in {
+  from { opacity: 1; transform: translateX(calc(100% + 120px)); clip-path: inset(-60px calc(100% + 60px) -60px -60px); }
+  to { opacity: 1; transform: none; clip-path: inset(-60px -60px -60px -60px); } }
 @media (prefers-reduced-motion: reduce) { .rw-intro .rw-intro__logo.is-in { animation: none; } }
 
 /* ---------- summary card: smaller photo, and the year's contribution graph as its own row ---------- */

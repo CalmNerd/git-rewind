@@ -132,14 +132,14 @@ export async function renderShareCard(m) {
   return canvas;
 }
 
-// The logo (assets/mark.svg), loaded once and drawn as an image at any size.
+// The logo (assets/mark-static.svg, the animation's resting frame), loaded once and drawn as an image at any size.
 let markImg;
 function loadMark() {
   if (!markImg) markImg = new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = new URL('../assets/mark.svg', import.meta.url).href;
+    img.src = new URL('../assets/mark-static.svg', import.meta.url).href;
   });
   return markImg;
 }

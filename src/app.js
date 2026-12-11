@@ -19,13 +19,15 @@ function show(name) {
   const from = document.body.dataset.view;
   for (const v of views) $(`#${v}`).hidden = v !== name;
   document.body.dataset.view = name;
-  // Intro to story: the intro stays on top and fades out while the first page builds underneath, its logo
-  // sitting exactly where the person's photo comes in.
+  // Intro to story: the intro stays on top while the first page builds underneath. Its logo sits exactly where
+  // the person's photo will be: the logo slides out to the left, then the photo slides in from the right.
   if (from === 'loading' && name === 'story' && !RM) {
     const intro = $('#loading');
     intro.hidden = false;
     intro.classList.add('is-leaving');
+    document.body.classList.add('rw-handoff');
     setTimeout(() => { intro.classList.remove('is-leaving'); if (document.body.dataset.view !== 'loading') intro.hidden = true; }, 700);
+    setTimeout(() => document.body.classList.remove('rw-handoff'), 800);
   }
 }
 

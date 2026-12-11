@@ -149,7 +149,7 @@ async function image(request, env, ctx, origin, login, page) {
   try { m = await model(env, login); } catch (e) { return generic(); }
   let out;
   try {
-    const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark.svg', request.url)))).text();
+    const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark-static.svg', request.url)))).text();
     const res = await drawCard({
       card: previewFor(m, page),
       login: m.user.login,

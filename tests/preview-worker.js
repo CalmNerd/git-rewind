@@ -14,6 +14,6 @@ export default {
     const m = fromPublic(r);
     const svg = async (path) => `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(await (await env.ASSETS.fetch(new Request(new URL(path, request.url)))).text())))}`;
     return drawCard({ card: previewFor(m, page), login: m.user.login, name: m.user.name, avatar: await svg('/assets/demo-avatar.svg'), site: 'GitRewind.mohitsingh.cloud',
-      markUrl: await svg('/assets/mark.svg') });
+      markUrl: await svg('/assets/mark-static.svg') });
   },
 };

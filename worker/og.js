@@ -2,6 +2,7 @@
 // Same ground, type and key colours as the story; the glows stand in for the field art.
 import { ImageResponse } from 'workers-og';
 import { THEMES } from '../src/preview.js';
+import { siteParts } from '../src/config.js';
 
 // The HTML parser behind workers-og does not decode entities, so text is cleaned rather than escaped.
 const esc = (s) => String(s ?? '').replace(/[<>]/g, '').replace(/"/g, '”');
@@ -32,10 +33,11 @@ function valueSize(s) {
   return n <= 6 ? 168 : n <= 10 ? 128 : n <= 14 ? 104 : n <= 20 ? 84 : 66;
 }
 
-export async function drawCard({ card, login, name, avatar, site, markUrl }) {
+export async function drawCard({ card, login, name, avatar, site: siteName, markUrl }) {
   const th = THEMES[card.theme] || THEMES.lilac;
   const [g1, g2, g3, g4] = th.glow;
   const fonts = await loadFonts();
+  const [site, domain] = siteParts(siteName);
   const big = card.value
     ? `<div style="display:flex;font-family:Archivo;font-weight:900;font-size:${valueSize(card.value)}px;line-height:1;color:${th.key};letter-spacing:-0.01em;text-shadow:0 0 40px ${g2}">${esc(card.value)}</div>`
     : '';
@@ -47,15 +49,17 @@ export async function drawCard({ card, login, name, avatar, site, markUrl }) {
     <div style="display:flex;position:absolute;left:0;top:0;width:1200px;height:630px;background-image:linear-gradient(90deg, rgba(28,28,28,0) 0%, rgba(28,28,28,0.55) 38%, rgba(28,28,28,0.75) 60%, rgba(28,28,28,0.3) 100%)"></div>
     <div style="display:flex;width:1200px;justify-content:space-between;align-items:center;padding:48px 64px 0 64px">
       <div style="display:flex;align-items:center">
-        <img src="${markUrl}" width="56" height="56" style="border-radius:28px;background-image:linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%)"/>
-        <div style="display:flex;margin-left:16px;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">GIT REWIND</div>
+        <div style="display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:42px;background-image:linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%)">
+          <img src="${markUrl}" width="58" height="58"/>
+        </div>
+        <div style="display:flex;margin-left:18px;font-family:Archivo;font-weight:900;font-size:28px;letter-spacing:0.02em">GIT REWIND</div>
       </div>
       <div style="display:flex;align-items:center">
-        <div style="display:flex;flex-direction:column;align-items:flex-end;margin-right:18px">
+        ${avatar ? `<img src="${esc(avatar)}" width="76" height="76" style="border-radius:38px;margin-right:18px"/>` : ''}
+        <div style="display:flex;flex-direction:column;align-items:flex-start">
           <div style="display:flex;font-weight:700;font-size:26px">${esc(name || login)}</div>
           <div style="display:flex;font-size:22px;color:rgba(255,255,255,0.7)">@${esc(login)}</div>
         </div>
-        ${avatar ? `<img src="${esc(avatar)}" width="72" height="72" style="border-radius:36px"/>` : ''}
       </div>
     </div>
     <div style="display:flex;width:1200px;flex-direction:column;justify-content:center;flex-grow:1;padding:0 64px">
@@ -66,7 +70,7 @@ export async function drawCard({ card, login, name, avatar, site, markUrl }) {
     </div>
     <div style="display:flex;width:1200px;justify-content:space-between;align-items:center;padding:0 64px 40px 64px;font-size:22px;color:rgba(255,255,255,0.7)">
       <div style="display:flex">Rewind your own year in code</div>
-      <div style="display:flex;font-family:Archivo;font-weight:900;color:#fff;letter-spacing:0.04em">${esc(site.toUpperCase())}</div>
+      <div style="display:flex;align-items:baseline;color:#fff"><div style="display:flex;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">${esc(site)}</div><div style="display:flex;font-size:19px;color:rgba(255,255,255,0.55)">${esc(domain)}</div></div>
     </div>
   </div>`;
   // Whitespace between tags would become flex items and push the rows off their edges.

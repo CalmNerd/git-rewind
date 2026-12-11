@@ -1,6 +1,6 @@
 // Share card export: draws the 9:16 card at 1080 x 1920 on a canvas, matching the on-screen .w26-sharecard
 // (293.4 x 521.3 pt), and saves or shares it as a PNG.
-import { siteName } from './config.js';
+import { siteParts } from './config.js';
 import { fmt, sized } from './util.js';
 
 const W = 1080, H = 1920, K = W / 293.4;
@@ -75,32 +75,45 @@ export async function renderShareCard(m) {
     ctx.font = `700 ${13.3 * K}px Figtree, sans-serif`;
     items.forEach((t, i) => ctx.fillText(fitText(ctx, `${i + 1} ${t}`, maxW), x, top + (12 + 6 + 15.67 * (i + 1)) * K));
   };
-  list(colX[0], 262 * K, 'Top Languages', (m.languages.length ? m.languages.slice(0, 5) : [{ name: '–' }]).map((l) => l.name), colX[1] - colX[0] - 10 * K);
-  list(colX[1], 262 * K, 'Top Repos', (m.topRepos.length ? m.topRepos.slice(0, 5) : [{ name: '–' }]).map((r) => r.name), colW);
+  // Row 1: top 3 languages and repos.
+  list(colX[0], 252 * K, 'Top Languages', (m.languages.length ? m.languages.slice(0, 3) : [{ name: '–' }]).map((l) => l.name), colX[1] - colX[0] - 10 * K);
+  list(colX[1], 252 * K, 'Top Repos', (m.topRepos.length ? m.topRepos.slice(0, 3) : [{ name: '–' }]).map((r) => r.name), colW);
 
+  // Row 2: contributions and the longest streak.
   const stat = (x, title, value, maxW) => {
     ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
-    ctx.fillText(title, x, 412 * K);
+    ctx.fillText(title, x, 348 * K);
     ctx.font = `700 ${22 * K}px Figtree, sans-serif`;
-    ctx.fillText(fitText(ctx, value, maxW), x, 440 * K);
+    ctx.fillText(fitText(ctx, value, maxW), x, 377 * K);
   };
+  const streak = m.derived?.longestStreak;
   stat(colX[0], 'Contributions', fmt(m.totals.contributions ?? m.totals.contributionsEstimate), colX[1] - colX[0] - 10 * K);
-  // Dev type wraps onto two lines at the smaller size, like the on-screen card.
-  ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
-  ctx.fillText('Dev type', colX[1], 412 * K);
-  ctx.font = `700 ${16 * K}px Figtree, sans-serif`;
-  const words = m.archetype.name.replace(/^The /, '').split(' '), lines = [''];
-  for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + w : w; if (ctx.measureText(t).width > colW && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
-  lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, colW), colX[1], (434 + i * 18) * K));
+  stat(colX[1], 'Longest streak', streak ? `${fmt(streak)} ${streak === 1 ? 'day' : 'days'}` : '–', colW);
 
-  // Foot: the mark disc and the lockup.
+  // Row 3: the dev type, full width, up to two lines.
+  const fullW = W * (1 - 0.15);
+  ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
+  ctx.fillText('Dev type', colX[0], 404 * K);
+  ctx.font = `700 ${18 * K}px Figtree, sans-serif`;
+  const words = m.archetype.name.replace(/^The /, '').split(' '), lines = [''];
+  for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + w : w; if (ctx.measureText(t).width > fullW && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
+  lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, fullW), colX[0], (427 + i * 21) * K));
+
+  // Foot: the mark disc, and the site name with its domain smaller and muted.
   const fy = H - 16 * K - 13 * K, mx = colX[0] + 13 * K, r = 13 * K;
   await drawMark(ctx, mx, fy, r, { disc: true });
+  const [site, domain] = siteParts();
+  const right = W - 0.075 * W;
+  ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+  const base = fy + 4 * K;
+  ctx.font = `400 ${8 * K}px Figtree, sans-serif`;
+  const dw = domain ? ctx.measureText(domain).width : 0;
+  if (domain) { ctx.globalAlpha = 0.6; ctx.fillStyle = key; ctx.fillText(domain, right, base); ctx.globalAlpha = 1; }
   ctx.fillStyle = key;
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
-  ctx.font = `900 ${10 * K}px Archivo, "Arial Black", sans-serif`;
-  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-  ctx.fillText(siteName().toUpperCase(), W - 0.075 * W, fy);
+  ctx.font = `900 ${11 * K}px Archivo, "Arial Black", sans-serif`;
+  ctx.fillText(site, right - dw, base);
+  if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
   return canvas;
 }
 

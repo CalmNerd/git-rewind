@@ -20,7 +20,7 @@ routes = [
 # The site's public address. Canonical URLs, Open Graph URLs, the sitemap and robots.txt are built from it.
 SITE_URL = "https://gitrewind.mohitsingh.cloud"
 # The name printed on preview images.
-SITE_NAME = "gitrewind.mohitsingh.cloud"
+SITE_NAME = "GitRewind.mohitsingh.cloud"
 
 # Optional secret, for more GitHub API headroom when drawing previews (public data only):
 #   npx wrangler secret put GITHUB_TOKEN

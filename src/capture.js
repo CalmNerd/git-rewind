@@ -2,7 +2,7 @@
 // never leave the browser, even when the person chose to see them), set to its final frame with no chrome,
 // given the logo-and-site-name footer, and rendered at 1005 x 2185 (2.5x the 402 x 874 frame).
 import { domToBlob } from '../assets/vendor/modern-screenshot/index.mjs';
-import { siteName } from './config.js';
+import { siteParts } from './config.js';
 import { fmt } from './util.js';
 
 const SCALE = 2.5;
@@ -39,7 +39,9 @@ export async function capturePage(html, { fitText } = {}) {
   const foot = document.createElement('div');
   foot.className = 'rw-capfoot';
   foot.innerHTML = '<span class="rw-mark rw-mark--disc"></span><span class="rw-capfoot__name"></span>';
-  foot.lastChild.textContent = siteName();
+  const [site, domain] = siteParts();
+  foot.lastChild.innerHTML = '<b></b><small></small>';
+  foot.lastChild.firstChild.textContent = site; foot.lastChild.lastChild.textContent = domain;
   page.appendChild(foot);
   page.querySelectorAll('.w26-grain').forEach((g) => window.W26.Grain(g));
   if (fitText) fitText(page);

@@ -230,7 +230,7 @@ function play(model, shareModel = model, startId = null) {
   pagerEl.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   pagerEl.addEventListener('click', (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; // that was a swipe
-    if (e.target.closest('button, a, input, label, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu')) return;
+    if (e.target.closest('button, a, input, label, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu, .rw-sharectl, .w26-controls > *')) return;
     const r = pagerEl.getBoundingClientRect();
     if (e.clientX - r.left < r.width / 3) pager.prev(); else pager.next();
   });
@@ -259,7 +259,10 @@ function play(model, shareModel = model, startId = null) {
   // Share page actions.
   // The share corner on every page: Download this page, Copy link, Share.
   pagerEl.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.rw-sharectl > .w26-iconbtn');
+    // Anywhere on the share corner (icon, its label, the space around them) toggles the menu.
+    const inMenu = e.target.closest('.rw-menu');
+    const corner = !inMenu && e.target.closest('.rw-sharectl');
+    const btn = corner ? corner.querySelector(':scope > .w26-iconbtn') : null;
     const item = e.target.closest('.rw-menu [data-menu]');
     if (!btn && !item && !e.target.closest('.rw-menu')) { closeMenus(pagerEl); return; }
     e.stopPropagation();

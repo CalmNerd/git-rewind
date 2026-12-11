@@ -34,7 +34,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .w26-pill--sm { height: 32px; padding: 0 16px; font-size: 14px; }
 .rw-token { width: 100%; max-width: 520px; margin-top: 22px; display: flex; flex-direction: column; align-items: center; }
 .rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 13.5px/18px var(--font-body); color: rgba(255, 255, 255, 0.4); }
-.rw-landing__foot a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
+.rw-landing__foot a { color: rgba(255, 255, 255, 0.72); font-weight: 600; text-decoration: none; }
 .rw-landing__foot a:hover { color: var(--white); text-decoration: underline; }
 .rw-landing__credit { display: block; margin-top: 3px; font-size: 12.4px; color: rgba(255, 255, 255, 0.28); }
 .rw-landing__credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.18); }
@@ -150,12 +150,10 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-over { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .rw-wildpage { justify-content: flex-start; padding-top: 150px; }
 .rw-sharecard .w26-sharecard__cols, .rw-sharecard .w26-sharecard__stats { grid-template-columns: minmax(0, 1.21fr) minmax(0, 1fr); }
-.rw-sharecard .w26-sharecard__stats > div + div .w26-sharecard__big { font-size: 16px; line-height: 26px; }
 .w26-card__stats dd { white-space: nowrap; }
 .rw-stagedpage { padding-top: 250px; }
 .rw-over { max-width: 262px; }
 .rw-aura { max-width: 262px; }
-.rw-sharecard .w26-sharecard__stats > div + div .w26-sharecard__big { white-space: normal; font-size: 16px; line-height: 18px; margin-top: 4px; }
 .rw-nw { white-space: nowrap; }
 .rw-check { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font: 400 14px/20px var(--font-body); color: var(--white); cursor: pointer; }
 .rw-check input { width: 16px; height: 16px; accent-color: var(--key); }
@@ -196,7 +194,11 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 
 /* ---------- share corner: mirrors Next, bottom right ---------- */
 .rw-sharectl { position: absolute; right: 20px; bottom: 0; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--white); }
-.rw-sharectl .w26-iconbtn { width: 48px; height: 48px; opacity: 0; transform: scale(0.55); transition: opacity 350ms var(--ease-out) 160ms, transform 350ms var(--ease-out) 160ms; }
+/* The share corner shows from the moment a page lands (not after its timer), so it is never an invisible, shrunken
+   tap target; and its label and the space around the icon open the menu too, instead of turning the page. */
+.rw-sharectl { padding: 8px 6px 0; margin-right: -6px; cursor: pointer; }
+.rw-sharectl .w26-iconbtn { width: 48px; height: 48px; flex: none; }
+.rw-sharectl .w26-iconbtn, .rw-sharectl .w26-next__label { opacity: 1; transform: none; }
 .rw-sharectl .w26-iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rw-sharectl .w26-iconbtn[aria-expanded="true"] { background: var(--white); color: var(--on-white); }
 .rw-menu { position: absolute; right: 0; bottom: 60px; z-index: 20; min-width: 212px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 18px; background: rgba(28, 28, 28, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: rw-menu 220ms var(--ease-out); transform-origin: 100% 100%; }
@@ -253,3 +255,17 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-cardscene .w26-card__face--back .w26-card__spine span:not(.w26-card__disc) { left: 27.7px; }
 .w26-controls .rw-privtoggle { opacity: 0; transform: scale(0.8); transition: opacity 600ms var(--ease-out) 50ms, transform 600ms var(--ease-out) 50ms; max-width: 220px; white-space: nowrap; }
 .w26-controls.is-in .rw-privtoggle { opacity: 1; transform: none; }
+
+/* ---------- summary card: three rows ---------- */
+/* Row 1: top 3 languages and repos. Row 2: contributions and longest streak. Row 3: dev type, full width. */
+.rw-sharecard .w26-sharecard__stats { top: 336px; }
+.rw-sharecard__type { position: absolute; z-index: 2; left: 7.5%; right: 7.5%; top: 392px; }
+.rw-sharecard__type p { margin: 0; font: 700 18px/21px var(--font-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* the site name: the name proper, then the rest of the host smaller and muted */
+.rw-site { display: inline-flex; align-items: baseline; text-transform: none; white-space: nowrap; }
+.rw-site small { font: 400 0.72em/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-sharecard .w26-sharecard__foot { text-transform: none; font-size: 11px; }
+.rw-capfoot__name { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.rw-capfoot__name b { font-weight: 900; }
+.rw-capfoot__name small { font: 400 10px/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }

@@ -230,7 +230,7 @@ function play(model, shareModel = model, startId = null) {
   pagerEl.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
   pagerEl.addEventListener('click', (e) => {
     if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10) return; // that was a swipe
-    if (e.target.closest('button, a, input, label, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu')) return;
+    if (e.target.closest('button, a, input, label, .w26-cardscene, .w26-topbar, .rw-sharefit, .w26-swipehint, .rw-menu, .rw-sharectl, .w26-controls > *')) return;
     const r = pagerEl.getBoundingClientRect();
     if (e.clientX - r.left < r.width / 3) pager.prev(); else pager.next();
   });
@@ -259,7 +259,11 @@ function play(model, shareModel = model, startId = null) {
   // Share page actions.
   // The share corner on every page: Download this page, Copy link, Share.
   pagerEl.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.rw-sharectl > .w26-iconbtn');
+    // Anywhere on the share corner (icon, its label, the space around them) toggles the menu.
+    const inMenu = e.target.closest('.rw-menu');
+    const corner = !inMenu && e.target.closest('.rw-sharectl');
+    if (corner && !corner.closest('.w26-controls.is-in')) { e.stopPropagation(); return; } // not shown yet
+    const btn = corner ? corner.querySelector(':scope > .w26-iconbtn') : null;
     const item = e.target.closest('.rw-menu [data-menu]');
     if (!btn && !item && !e.target.closest('.rw-menu')) { closeMenus(pagerEl); return; }
     e.stopPropagation();
@@ -308,6 +312,22 @@ function play(model, shareModel = model, startId = null) {
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.2M6.8 8.4 12 3.2l5.2 5.2M5 12.5v7.3h14v-7.3"/></svg>';
 
 // A public story links to itself (and the page); a connected story is private, so its link is the site.
+// The landing's "N visits and counting" line, when the Worker keeps counts. Hidden otherwise.
+async function showCount() {
+  if (!PATH_LINKS) return;
+  try {
+    const r = await fetch('/api/stats');
+    if (!r.ok) return;
+    const { visits } = await r.json();
+    if (!(visits > 0)) return;
+    const el = $('#rw-count');
+    el.querySelector('b').textContent = visits.toLocaleString('en-US');
+    el.querySelector('.rw-count__t > span').textContent = visits === 1 ? 'visit and counting' : 'visits and counting';
+    el.hidden = false;
+    requestAnimationFrame(() => el.classList.add('is-in'));
+  } catch { /* no counter: no line */ }
+}
+
 const homePath = () => location.pathname.replace(/\/u\/.*$/, '/');
 
 // Where the Worker runs, links are /u/<login>/<page>, which carry a preview image of that page; elsewhere ?u=&p=.
@@ -400,6 +420,7 @@ function route() {
 
 function boot() {
   initLanding();
+  showCount();
   $('#error-retry').addEventListener('click', () => (unlockAudio(), lastRequest ? start(lastRequest) : show('landing')));
   $('#error-home').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); });
   $('#error-token').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); $('#token-box').hidden = false; $('#token').focus(); });

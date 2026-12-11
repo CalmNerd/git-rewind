@@ -177,6 +177,33 @@ async function newPage(opts = {}) {
   ok(m3.calendarBasis.includes('90 days') && m3.totals.contributions == null && m3.totals.contributionsEstimate > 0, 'calendar outage falls back to events and labels the estimate');
 }
 
+// 4. The counter, only when a Worker with a D1 database is running too (see README):
+//    node tests/smoke.mjs http://localhost:8765 http://localhost:8789
+const WORKER = process.argv[3];
+if (WORKER) {
+  const stats = async () => (await (await fetch(WORKER + '/api/stats')).json());
+  const before = await stats();
+  // A normal browser user agent: the counter ignores headless browsers and bots.
+  const page = await newPage({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+  await mockGitHub(page);
+  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}`);
+  await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}/dna`); // a repeat visit counts too
+  await page.goto(`${WORKER}/`);
+  await page.goto(`${WORKER}/`);
+  await page.waitForTimeout(500);
+  const after = await stats();
+  ok(after.links === before.links + 2, `every /u/ hit counts, repeats included (${before.links} to ${after.links})`);
+  ok(after.home === before.home + 2, `every landing hit counts, repeats included (${before.home} to ${after.home})`);
+  ok(after.visits === after.home + after.links, 'visits is the sum');
+  ok(!JSON.stringify(after).includes(demo.DEMO_LOGIN), 'stats never include usernames');
+  const bot = await fetch(`${WORKER}/u/someone`, { headers: { 'user-agent': 'Twitterbot/1.0' } });
+  ok(bot.ok && (await stats()).links === after.links, 'preview crawlers are not counted');
+  await page.waitForSelector('#rw-count:not([hidden])', { timeout: 5000 }).catch(() => {});
+  ok(/[\d,]+\s*visits? and counting/.test(await page.evaluate(() => document.querySelector('#rw-count').innerText)), 'landing shows the visit count');
+  await page.screenshot({ path: '/tmp/rw-count.png' });
+}
+
 await browser.close();
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

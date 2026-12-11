@@ -1,0 +1,15 @@
+# Local test config for the counter: the real Worker with a local D1 database.
+#   npx wrangler d1 migrations apply git-rewind --local -c tests/counter.wrangler.toml
+#   npx wrangler dev -c tests/counter.wrangler.toml --port 8789
+name = "git-rewind-counter-test"
+main = "../worker/index.js"
+compatibility_date = "2026-12-01"
+[assets]
+directory = ".."
+binding = "ASSETS"
+run_worker_first = true
+[[d1_databases]]
+binding = "DB"
+database_name = "git-rewind"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "../migrations"

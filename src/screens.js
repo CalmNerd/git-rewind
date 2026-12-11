@@ -1,6 +1,6 @@
 // One builder per page. Each returns a page spec { html, now?, staged? } or a fallback page when its data is missing.
 // Pages follow the study's grammar: hero rises, siblings at 100 ms, body fades at 800 ms, timer, then controls.
-import { siteName } from './config.js';
+import { siteParts } from './config.js';
 import { esc, fmt, pct, plural, MONTHS, DAYS, hourLabel, sized } from './util.js';
 
 const R = (kind = '') => (kind ? ` data-reveal="${kind}"` : ' data-reveal');
@@ -457,8 +457,8 @@ export function wild(m) {
 
 // ---------- the share page ----------
 export function sharePage(m) {
-  const langs = m.languages.slice(0, 5);
-  const repos = m.topRepos.slice(0, 5);
+  const langs = m.languages.slice(0, 3);
+  const repos = m.topRepos.slice(0, 3);
   const big = m.totals.contributions ?? m.totals.contributionsEstimate;
   return {
     id: 'share',
@@ -481,14 +481,17 @@ export function sharePage(m) {
 }
 
 export function shareCardHTML(m, { langs, repos, big }) {
+  const [site, domain] = siteParts();
+  const streak = m.derived?.longestStreak;
   return `<div class="w26-sharecard rw-sharecard" data-theme="${m.theme}">
     <canvas class="w26-sharecard__art" data-w26-field="rings"></canvas><i class="w26-grain"></i>
     <img class="w26-sharecard__photo rw-sharephoto" src="${esc(sized(m.user.avatar, 360))}" alt="" crossorigin="anonymous">
     <p class="rw-sharecard__who" data-fit="8">@${esc(m.user.login)}</p>
     <div class="w26-sharecard__cols"><div><h4>Top Languages</h4><ol>${(langs.length ? langs : [{ name: '–' }]).map((l, i) => `<li>${i + 1} ${esc(l.name)}</li>`).join('')}</ol></div>
       <div><h4>Top Repos</h4><ol>${(repos.length ? repos : [{ name: '–' }]).map((r, i) => `<li>${i + 1} ${esc(r.name)}</li>`).join('')}</ol></div></div>
-    <div class="w26-sharecard__stats"><div><h4>Contributions</h4><p class="w26-sharecard__big">${fmt(big)}</p></div><div><h4>Dev type</h4><p class="w26-sharecard__big">${esc(m.archetype.name.replace(/^The /, ''))}</p></div></div>
-    <span class="w26-sharecard__foot">${esc(siteName().toUpperCase())}</span>
+    <div class="w26-sharecard__stats"><div><h4>Contributions</h4><p class="w26-sharecard__big">${fmt(big)}</p></div><div><h4>Longest streak</h4><p class="w26-sharecard__big">${streak ? plural(streak, 'day') : '–'}</p></div></div>
+    <div class="rw-sharecard__type"><h4>Dev type</h4><p>${esc(m.archetype.name.replace(/^The /, ''))}</p></div>
+    <span class="w26-sharecard__foot"><span class="rw-site"><b>${esc(site)}</b><small>${esc(domain)}</small></span></span>
   </div>`;
 }
 

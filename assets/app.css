@@ -15,9 +15,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-mark { width: 30px; height: 30px; background: url(mark.svg) center / contain no-repeat; }
 .rw-brand .rw-mark { width: 40px; height: 40px; }
 .rw-brand { font-size: 17px; }
-/* the logo on a soft disc: download footers and the share card */
-.rw-mark--disc { border-radius: 50%; background: url(mark.svg) center / 68% no-repeat, linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%); }
-.rw-landing__eyebrow { margin-bottom: 18px; }
+/* the plain logo at full size: download footers and the share card */
+.rw-mark--disc { background: url(mark.svg) center / contain no-repeat; }
 .rw-landing__h { margin: 0; font-weight: 900; font-size: clamp(36px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--key); }
 .rw-landing__h span { font-weight: 450; letter-spacing: 0; }
 .rw-landing__body { margin: 22px 0 36px; max-width: 30em; font: 400 18px/26px var(--font-body); }
@@ -34,7 +33,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .w26-pill--sm { height: 32px; padding: 0 16px; font-size: 14px; }
 .rw-token { width: 100%; max-width: 520px; margin-top: 22px; display: flex; flex-direction: column; align-items: center; }
 .rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 13.5px/18px var(--font-body); color: rgba(255, 255, 255, 0.4); }
-.rw-landing__foot a { color: rgba(255, 255, 255, 0.72); text-decoration: none; }
+.rw-landing__foot a { color: rgba(255, 255, 255, 0.72); font-weight: 600; text-decoration: none; }
 .rw-landing__foot a:hover { color: var(--white); text-decoration: underline; }
 .rw-landing__credit { display: block; margin-top: 3px; font-size: 12.4px; color: rgba(255, 255, 255, 0.28); }
 .rw-landing__credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.18); }
@@ -150,12 +149,10 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-over { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
 .rw-wildpage { justify-content: flex-start; padding-top: 150px; }
 .rw-sharecard .w26-sharecard__cols, .rw-sharecard .w26-sharecard__stats { grid-template-columns: minmax(0, 1.21fr) minmax(0, 1fr); }
-.rw-sharecard .w26-sharecard__stats > div + div .w26-sharecard__big { font-size: 16px; line-height: 26px; }
 .w26-card__stats dd { white-space: nowrap; }
 .rw-stagedpage { padding-top: 250px; }
 .rw-over { max-width: 262px; }
 .rw-aura { max-width: 262px; }
-.rw-sharecard .w26-sharecard__stats > div + div .w26-sharecard__big { white-space: normal; font-size: 16px; line-height: 18px; margin-top: 4px; }
 .rw-nw { white-space: nowrap; }
 .rw-check { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 6px; font: 400 14px/20px var(--font-body); color: var(--white); cursor: pointer; }
 .rw-check input { width: 16px; height: 16px; accent-color: var(--key); }
@@ -196,7 +193,11 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 
 /* ---------- share corner: mirrors Next, bottom right ---------- */
 .rw-sharectl { position: absolute; right: 20px; bottom: 0; width: 48px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: var(--white); }
-.rw-sharectl .w26-iconbtn { width: 48px; height: 48px; opacity: 0; transform: scale(0.55); transition: opacity 350ms var(--ease-out) 160ms, transform 350ms var(--ease-out) 160ms; }
+/* The share corner fades in with the other controls when the page's timer ends. Once shown, the icon, its label
+   and the space around them all open the menu. Before that it is hidden and inert, and taps there don't turn the page. */
+.rw-sharectl { padding: 8px 6px 0; margin-right: -6px; }
+.w26-controls.is-in .rw-sharectl { cursor: pointer; }
+.rw-sharectl .w26-iconbtn { width: 48px; height: 48px; flex: none; opacity: 0; transform: scale(0.55); transition: opacity 350ms var(--ease-out) 160ms, transform 350ms var(--ease-out) 160ms; }
 .rw-sharectl .w26-iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rw-sharectl .w26-iconbtn[aria-expanded="true"] { background: var(--white); color: var(--on-white); }
 .rw-menu { position: absolute; right: 0; bottom: 60px; z-index: 20; min-width: 212px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 18px; background: rgba(28, 28, 28, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: rw-menu 220ms var(--ease-out); transform-origin: 100% 100%; }
@@ -214,7 +215,7 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capfoot .rw-mark { width: 44px; height: 44px; }
 
 /* share card foot: the logo on the left, the site name on the right */
-.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / 68% no-repeat, linear-gradient(105deg, #ffffff 0%, #cfc9fd 35%, #6a5ce0 100%); border-radius: 50%; width: 28px; height: 28px; }
+.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / contain no-repeat transparent; border-radius: 0; width: 28px; height: 28px; }
 .is-capture .w26-card__face--back { display: none !important; }
 
 /* ---------- round 4 ---------- */
@@ -253,3 +254,31 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-cardscene .w26-card__face--back .w26-card__spine span:not(.w26-card__disc) { left: 27.7px; }
 .w26-controls .rw-privtoggle { opacity: 0; transform: scale(0.8); transition: opacity 600ms var(--ease-out) 50ms, transform 600ms var(--ease-out) 50ms; max-width: 220px; white-space: nowrap; }
 .w26-controls.is-in .rw-privtoggle { opacity: 1; transform: none; }
+
+/* ---------- summary card: three rows ---------- */
+/* Row 1: top 3 languages and repos. Row 2: contributions and longest streak. Row 3: dev type, full width. */
+.rw-sharecard .w26-sharecard__stats { top: 336px; }
+.rw-sharecard__type { position: absolute; z-index: 2; left: 7.5%; right: 7.5%; top: 392px; }
+.rw-sharecard__type p { margin: 0; font: 700 18px/21px var(--font-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* the site name: the name proper, then the rest of the host smaller and muted */
+.rw-site { display: inline-flex; align-items: baseline; text-transform: none; white-space: nowrap; }
+.rw-site small { font: 400 0.72em/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-sharecard .w26-sharecard__foot { text-transform: none; font-size: 11px; }
+.rw-capfoot__name { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.rw-capfoot__name b { font-weight: 900; }
+.rw-capfoot__name small { font: 400 10px/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+
+/* landing: the brand lockup, logo as tall as its two lines (name, then the edition) */
+.rw-brand { gap: 12px; margin-bottom: 26px; }
+.rw-brand .rw-mark { width: 56px; height: 56px; margin: -5px -4px -5px -6px; }
+.rw-brand__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.rw-brand__txt > span { font-size: 19px; line-height: 22px; }
+.rw-brand__txt small { margin: 0; font-size: 13px; line-height: 16px; }
+
+/* landing: the all-time visit count between laurels, where the edition line used to be */
+.rw-count { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 400 16px/22px var(--font-body); color: var(--key); opacity: 0; transform: translateY(6px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+.rw-count.is-in { opacity: 1; transform: none; }
+.rw-count[hidden] { display: none; }
+.rw-count b { font-weight: 800; color: var(--key); text-shadow: var(--glow-hero); }
+.rw-laurel { width: 17px; height: 35px; flex: none; color: var(--ramp-2); }

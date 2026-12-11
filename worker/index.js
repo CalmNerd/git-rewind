@@ -4,6 +4,7 @@
 //   /og/<login>/<page>.png the preview image for that link, drawn from public GitHub data and cached for a day
 //   /, /index.html        the landing, with absolute canonical, Open Graph and structured-data URLs
 //   /sitemap.xml, /robots.txt
+//   /api/stats            all-time visit counts of / and /u/ in D1 (worker/counts.js), when a database is bound
 // Token-mode stories never reach the server (the token stays in the browser), so their links are the site
 // itself and get the generic preview in assets/og.jpg.
 import { fetchPublic, useServerToken } from '../src/github/public.js';
@@ -11,6 +12,7 @@ import { fromPublic } from '../src/model.js';
 import { BRAND, YEAR } from '../src/config.js';
 import { previewFor, metaFor, PUBLIC_PAGES } from '../src/preview.js';
 import { drawCard } from './og.js';
+import { countView, stats } from './counts.js';
 
 const DAY = 86400;
 const LOGIN = /^[a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38}$/i;
@@ -22,11 +24,15 @@ export default {
     const origin = (env.SITE_URL || url.origin).replace(/\/$/, '');
     const path = url.pathname;
     try {
-      if (path === '/' || path === '/index.html') return landing(request, env, origin);
-      if (path === '/robots.txt') return text(`User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`, 'text/plain');
+      if (path === '/' || path === '/index.html') {
+        if (!url.search) ctx.waitUntil(countView(env, request, 'home').catch((e) => console.error('count', e)));
+        return landing(request, env, origin);
+      }
+      if (path === '/robots.txt') return text(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, 'text/plain');
       if (path === '/sitemap.xml') return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`, 'application/xml');
+      if (path === '/api/stats') return stats(env);
       let m = path.match(/^\/u\/([^/]+)(?:\/([a-z]+))?\/?$/);
-      if (m) return story(request, env, origin, m[1], m[2]);
+      if (m) return story(request, env, ctx, origin, m[1], m[2]);
       m = path.match(/^\/og\/([^/]+)\/([a-z]+)\.png$/);
       if (m) return image(request, env, ctx, origin, m[1], m[2]);
     } catch (e) {
@@ -95,8 +101,9 @@ async function landing(request, env, origin) {
   });
 }
 
-async function story(request, env, origin, login, page = 'opening') {
+async function story(request, env, ctx, origin, login, page = 'opening') {
   if (!LOGIN.test(login)) return env.ASSETS.fetch(request);
+  ctx.waitUntil(countView(env, request, 'link').catch((e) => console.error('count', e)));
   if (!PUBLIC_PAGES.includes(page)) page = 'opening';
   const pagePath = page === 'opening' ? '' : `/${page}`;
   const url = `${origin}/u/${login}${pagePath}`;

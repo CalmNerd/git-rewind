@@ -57,6 +57,21 @@ Then:
 3. Submit `https://<your domain>/sitemap.xml` in Google Search Console, and check a link in LinkedIn's
    [Post Inspector](https://www.linkedin.com/post-inspector/) or by pasting it into a draft post on X.
 
+### Visit counter (optional)
+
+The Worker can keep all-time visit counts in a D1 database: hits on the landing (`/`) and on story links
+(`/u/...`). Every hit counts, repeat visits included; crawlers, link-preview fetchers and headless browsers don't.
+Nothing about visitors is stored. `GET /api/stats` returns `{ visits, home, links }`,
+and the landing shows "N visits and counting" between laurels. With no database bound, counting is off and the line
+stays hidden.
+
+```bash
+npx wrangler d1 create git-rewind                        # prints a database_id
+# paste that id into the [[d1_databases]] block in wrangler.toml and uncomment the block
+npx wrangler d1 migrations apply git-rewind --remote     # creates the tables (migrations/0001_counts.sql)
+npx wrangler deploy
+```
+
 Local check: `npx wrangler dev` serves the whole thing on http://localhost:8787. To see every preview card on the
 demo data without calling GitHub: `npx wrangler dev -c tests/preview.wrangler.toml --port 8788` and open
 `/og/<page>.png` (for example `/og/osaura.png`).
@@ -85,7 +100,8 @@ error and fallback paths.
 | `src/share.js` | 1080 × 1920 PNG export and Web Share |
 | `src/sound.js` | The generated coding soundtrack behind the sound button |
 | `src/preview.js` | The words on each page's link-preview card |
-| `worker/` | Cloudflare Worker: page links, preview images, SEO tags, sitemap |
+| `worker/` | Cloudflare Worker: page links, preview images, SEO tags, sitemap, the visit counter |
+| `migrations/` | D1 tables for the visit counter |
 | `assets/w26/` | The design system (tokens, components, behaviours) the story is built on |
 
 ## Notes

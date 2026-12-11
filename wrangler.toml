@@ -20,7 +20,16 @@ routes = [
 # The site's public address. Canonical URLs, Open Graph URLs, the sitemap and robots.txt are built from it.
 SITE_URL = "https://gitrewind.mohitsingh.cloud"
 # The name printed on preview images.
-SITE_NAME = "gitrewind.mohitsingh.cloud"
+SITE_NAME = "GitRewind.mohitsingh.cloud"
+
+# The visit counter (worker/counts.js): hits on / and /u/. Create the database once, put its id here, apply the migration, then
+# uncomment these four lines and deploy:
+#   npx wrangler d1 create git-rewind
+#   npx wrangler d1 migrations apply git-rewind --remote
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "git-rewind"
+# database_id = "PASTE_THE_ID_FROM_d1_create"
 
 # Optional secret, for more GitHub API headroom when drawing previews (public data only):
 #   npx wrangler secret put GITHUB_TOKEN

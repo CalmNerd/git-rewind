@@ -12,8 +12,8 @@ export default {
     const r = structuredClone(raw);
     r.range = { from: new Date(r.range.from), to: new Date(r.range.to) };
     const m = fromPublic(r);
-    const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark.svg', request.url)))).text();
-    return drawCard({ card: previewFor(m, page), login: m.user.login, name: m.user.name, avatar: null, site: 'gitrewind.dev',
-      markUrl: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(markSvg)))}` });
+    const svg = async (path) => `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(await (await env.ASSETS.fetch(new Request(new URL(path, request.url)))).text())))}`;
+    return drawCard({ card: previewFor(m, page), login: m.user.login, name: m.user.name, avatar: await svg('/assets/demo-avatar.svg'), site: 'GitRewind.mohitsingh.cloud',
+      markUrl: await svg('/assets/mark.svg') });
   },
 };

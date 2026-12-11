@@ -45,6 +45,9 @@ function fit() {
   const s = small ? Math.min(w / 402, h / MIN_H) : Math.min(w / 402, h / 874);
   const fw = small ? Math.round(w / s) : 402, fh = small ? Math.round(h / s) : 874;
   document.documentElement.classList.toggle('is-phone', small);
+  // The summary card takes what height is left after the title and its buttons: 1.1x on the full 874 frame,
+  // a little smaller on short phone frames, so the buttons below it always stay clear.
+  document.documentElement.style.setProperty('--rw-card-scale', Math.min(1.1, (fh - 300) / 521.3).toFixed(3));
   for (const el of document.querySelectorAll('.rw-frame')) {
     el.style.width = `${fw}px`;
     el.style.height = `${fh}px`;

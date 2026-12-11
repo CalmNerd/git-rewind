@@ -277,9 +277,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-brand__txt small { margin: 0; font-size: 13px; line-height: 16px; }
 
 /* landing: the all-time visit count between laurels, where the edition line used to be */
-.rw-count { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 18px; font: 400 16px/22px var(--font-body); color: rgba(255, 255, 255, 0.6); opacity: 0; transform: translateY(6px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+.rw-count { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 400 16px/22px var(--font-body); color: var(--key); opacity: 0; transform: translateY(6px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
 .rw-count.is-in { opacity: 1; transform: none; }
 .rw-count[hidden] { display: none; }
-.rw-count b { font-weight: 700; color: var(--white); }
-.rw-laurel { width: 19px; height: 38px; flex: none; color: rgba(255, 255, 255, 0.34); }
-.rw-laurel--r { transform: scaleX(-1); }
+.rw-count b { font-weight: 800; color: var(--key); text-shadow: var(--glow-hero); }
+.rw-laurel { width: 17px; height: 35px; flex: none; color: var(--ramp-2); }

@@ -1,8 +1,9 @@
-// Small logos (the story header and the summary card's foot) rest on the still frame and play the animated logo
-// only while hovered. Each hover gets a fresh copy of the animated SVG (a new blob URL), so the animation starts
-// from its resting pose instead of wherever a shared timeline happens to be, and the logo never blinks out.
+// Small logos (the story header and the summary card's foot) rest on the still frame (assets/mark-still.svg) and
+// play the animated logo only while hovered. Each hover gets a fresh copy of the animated SVG (a new blob URL),
+// started at its resting pose, which is exactly the still frame. The copy is decoded before it is swapped in, so
+// the switch shows no empty frame.
 const LIVE = '.rw-topbrand, .w26-sharecard__foot';
-const START = '-0.6s'; // 0.2 of the 3s loop: both triangles in place
+const START = '-1s'; // 1s into the 8s loop: entrance done, both triangles in place (the still frame)
 
 let svgText;
 async function liveUrl() {
@@ -10,7 +11,12 @@ async function liveUrl() {
     .then((t) => t.replace(/repeatCount="indefinite"/g, `repeatCount="indefinite" begin="${START}"`))
     .catch(() => null);
   const t = await svgText;
-  return t && URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
+  if (!t) return null;
+  const url = URL.createObjectURL(new Blob([t], { type: 'image/svg+xml' }));
+  const img = new Image();
+  img.src = url;
+  try { await img.decode(); } catch (e) { /* swap anyway */ }
+  return url;
 }
 
 export function initLogoHover() {

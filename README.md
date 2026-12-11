@@ -60,8 +60,8 @@ Then:
 ### Visit counter (optional)
 
 The Worker can keep all-time visit counts in a D1 database: hits on the landing (`/`) and on story links
-(`/u/...`). A viewer counts once per day per page; crawlers, link-preview fetchers and headless browsers don't count.
-No usernames or IPs are stored, only salted hashes to dedupe. `GET /api/stats` returns `{ visits, home, links }`,
+(`/u/...`). Every hit counts, repeat visits included; crawlers, link-preview fetchers and headless browsers don't.
+Nothing about visitors is stored. `GET /api/stats` returns `{ visits, home, links }`,
 and the landing shows "N visits and counting" between laurels. With no database bound, counting is off and the line
 stays hidden.
 
@@ -69,7 +69,6 @@ stays hidden.
 npx wrangler d1 create git-rewind                        # prints a database_id
 # paste that id into the [[d1_databases]] block in wrangler.toml and uncomment the block
 npx wrangler d1 migrations apply git-rewind --remote     # creates the tables (migrations/0001_counts.sql)
-npx wrangler secret put COUNT_SALT                       # optional: any random string, for the hashes
 npx wrangler deploy
 ```
 

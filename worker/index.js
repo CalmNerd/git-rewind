@@ -25,7 +25,7 @@ export default {
     const path = url.pathname;
     try {
       if (path === '/' || path === '/index.html') {
-        if (!url.search) ctx.waitUntil(countView(env, request, 'home', '/').catch((e) => console.error('count', e)));
+        if (!url.search) ctx.waitUntil(countView(env, request, 'home').catch((e) => console.error('count', e)));
         return landing(request, env, origin);
       }
       if (path === '/robots.txt') return text(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, 'text/plain');
@@ -103,7 +103,7 @@ async function landing(request, env, origin) {
 
 async function story(request, env, ctx, origin, login, page = 'opening') {
   if (!LOGIN.test(login)) return env.ASSETS.fetch(request);
-  ctx.waitUntil(countView(env, request, 'link', login).catch((e) => console.error('count', e)));
+  ctx.waitUntil(countView(env, request, 'link').catch((e) => console.error('count', e)));
   if (!PUBLIC_PAGES.includes(page)) page = 'opening';
   const pagePath = page === 'opening' ? '' : `/${page}`;
   const url = `${origin}/u/${login}${pagePath}`;

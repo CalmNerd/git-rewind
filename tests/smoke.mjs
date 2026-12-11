@@ -188,13 +188,13 @@ if (WORKER) {
   await mockGitHub(page);
   await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}`);
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
-  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}/dna`); // same viewer, same person: not counted again today
+  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}/dna`); // a repeat visit counts too
   await page.goto(`${WORKER}/`);
   await page.goto(`${WORKER}/`);
   await page.waitForTimeout(500);
   const after = await stats();
-  ok(after.links === before.links + 1, `a /u/ link counts once per viewer per day (${before.links} to ${after.links})`);
-  ok(after.home === before.home + 1, `the landing counts once per viewer per day (${before.home} to ${after.home})`);
+  ok(after.links === before.links + 2, `every /u/ hit counts, repeats included (${before.links} to ${after.links})`);
+  ok(after.home === before.home + 2, `every landing hit counts, repeats included (${before.home} to ${after.home})`);
   ok(after.visits === after.home + after.links, 'visits is the sum');
   ok(!JSON.stringify(after).includes(demo.DEMO_LOGIN), 'stats never include usernames');
   const bot = await fetch(`${WORKER}/u/someone`, { headers: { 'user-agent': 'Twitterbot/1.0' } });

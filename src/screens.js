@@ -1,6 +1,7 @@
 // One builder per page. Each returns a page spec { html, now?, staged? } or a fallback page when its data is missing.
 // Pages follow the study's grammar: hero rises, siblings at 100 ms, body fades at 800 ms, timer, then controls.
 import { siteParts } from './config.js';
+import { graphSVG } from './graph.js';
 import { esc, fmt, pct, plural, MONTHS, DAYS, hourLabel, sized } from './util.js';
 
 const R = (kind = '') => (kind ? ` data-reveal="${kind}"` : ' data-reveal');
@@ -489,6 +490,7 @@ export function shareCardHTML(m, { langs, repos, big }) {
     <p class="rw-sharecard__who" data-fit="8">@${esc(m.user.login)}</p>
     <div class="w26-sharecard__cols"><div><h4>Top Languages</h4><ol>${(langs.length ? langs : [{ name: '–' }]).map((l, i) => `<li>${i + 1} ${esc(l.name)}</li>`).join('')}</ol></div>
       <div><h4>Top Repos</h4><ol>${(repos.length ? repos : [{ name: '–' }]).map((r, i) => `<li>${i + 1} ${esc(r.name)}</li>`).join('')}</ol></div></div>
+    <div class="rw-sharecard__graph"><h4>${m.year} in contributions</h4>${graphSVG(m)}</div>
     <div class="w26-sharecard__stats"><div><h4>Contributions</h4><p class="w26-sharecard__big">${fmt(big)}</p></div><div><h4>Longest streak</h4><p class="w26-sharecard__big">${streak ? plural(streak, 'day') : '–'}</p></div></div>
     <div class="rw-sharecard__type"><h4>Dev type</h4><p>${esc(m.archetype.name.replace(/^The /, ''))}</p></div>
     <span class="w26-sharecard__foot"><span class="rw-site"><b>${esc(site)}</b><small>${esc(domain)}</small></span></span>

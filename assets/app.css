@@ -263,11 +263,11 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 
 /* the site name: the name proper, then the rest of the host smaller and muted */
 .rw-site { display: inline-flex; align-items: baseline; text-transform: none; white-space: nowrap; }
-.rw-site small { font: 400 0.72em/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-site small { font: 400 0.92em/1 var(--font-body); font-stretch: normal; opacity: 0.7; letter-spacing: 0; }
 .rw-sharecard .w26-sharecard__foot { text-transform: none; font-size: 11px; }
 .rw-capfoot__name { display: inline-flex; align-items: baseline; white-space: nowrap; }
 .rw-capfoot__name b { font-weight: 900; }
-.rw-capfoot__name small { font: 400 10px/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-capfoot__name small { font: 400 13px/1 var(--font-body); font-stretch: normal; opacity: 0.7; letter-spacing: 0; }
 
 /* landing: the brand lockup, logo as tall as its two lines (name, then the edition) */
 .rw-brand { gap: 12px; margin-bottom: 26px; }
@@ -282,3 +282,28 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-count[hidden] { display: none; }
 .rw-count b { font-weight: 800; color: var(--key); text-shadow: var(--glow-hero); }
 .rw-laurel { width: 17px; height: 35px; flex: none; color: var(--ramp-2); }
+
+/* ---------- intro while loading: logo, name, line; laid out like the first story page ---------- */
+.rw-intro__logo { display: block; width: 112px; height: 112px; margin-bottom: 26px; background: url(mark.svg) center / contain no-repeat; filter: drop-shadow(0 0 28px var(--key-glow)); }
+.rw-intro .rw-intro__logo.is-in { animation: rw-breathe 2400ms var(--ease-in-out) 600ms infinite; }
+@keyframes rw-breathe { 50% { transform: scale(1.05); filter: drop-shadow(0 0 40px var(--key-glow)); } }
+/* Leaving: the words go first, so they never cross the first page's; the field and the logo stay a moment
+   longer, and the logo fades as the photo grows in under it. */
+#loading.is-leaving { z-index: 50; pointer-events: none; background: transparent; }
+#loading.is-leaving .w26-story__art, #loading.is-leaving .w26-grain { animation: rw-fade-out 600ms var(--ease-out) forwards; }
+#loading.is-leaving .w26-story { background: transparent; }
+#loading.is-leaving .w26-story__body > :not(.rw-intro__logo) { animation: rw-fade-out 160ms linear forwards; }
+#loading.is-leaving .rw-intro__logo { animation: rw-logo-out 650ms var(--ease-out) forwards; }
+@keyframes rw-fade-out { to { opacity: 0; } }
+@keyframes rw-logo-out { 0% { opacity: 1; } 30% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(0.9); } }
+@media (prefers-reduced-motion: reduce) { .rw-intro .rw-intro__logo.is-in { animation: none; } }
+
+/* ---------- summary card: smaller photo, and the year's contribution graph as its own row ---------- */
+.rw-sharecard .w26-sharecard__photo { width: 120px; height: 120px; margin-top: 34px; }
+.rw-sharecard .rw-sharecard__who { top: 162px; }
+.rw-sharecard .w26-sharecard__cols { top: 190px; }
+.rw-sharecard__graph { position: absolute; z-index: 2; left: 7.5%; right: 7.5%; top: 270px; }
+.rw-sharecard__graph h4 { margin: 0 0 6px; font: 400 13.3px/15.67px var(--font-body); }
+.rw-graph { display: block; width: 100%; height: auto; }
+.rw-sharecard .w26-sharecard__stats { top: 337px; }
+.rw-sharecard__type { top: 394px; }

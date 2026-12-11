@@ -79,12 +79,16 @@
 <!-- Loading -->
 <div id="loading" class="rw-stagebox" hidden>
   <div class="rw-frame">
-    <section class="w26-story" data-theme="lilac">
+    <!-- The intro while the data loads. It is laid out exactly like the first story page (avatar, handle, two-line
+         title, one-line body), so the logo sits where the person's photo appears and hands over to it. -->
+    <section class="w26-story rw-intro" data-theme="lilac">
       <canvas id="loading-art" class="w26-story__art" aria-hidden="true"></canvas><i class="w26-grain"></i>
       <div class="w26-story__body">
-        <span class="rw-loading-dots" data-reveal aria-hidden="true"><i></i><i></i><i></i></span>
-        <h2 class="w26-h w26-h--lg" data-reveal="title">Rewinding<br><span id="loading-who"></span></h2>
-        <p class="w26-body" id="loading-step" data-reveal="fade" aria-live="polite">Starting up</p>
+        <span class="rw-intro__logo" data-reveal="tile" aria-hidden="true"></span>
+        <p class="w26-eyebrow rw-handle" data-reveal>Git Rewind</p>
+        <h2 class="w26-h w26-h--lg" data-reveal="title">Your code had<br>a year</h2>
+        <p class="w26-body" data-reveal="fade">Let’s rewind it, one screen at a time.</p>
+        <p class="rw-sr" id="loading-step" aria-live="polite">Starting up</p>
       </div>
     </section>
   </div>

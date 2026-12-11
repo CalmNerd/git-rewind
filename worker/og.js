@@ -42,6 +42,7 @@ export async function drawCard({ card, login, name, avatar, site: siteName, mark
     ? `<div style="display:flex;font-family:Archivo;font-weight:900;font-size:${valueSize(card.value)}px;line-height:1;color:${th.key};letter-spacing:-0.01em;text-shadow:0 0 40px ${g2}">${esc(card.value)}</div>`
     : '';
   const titleSize = card.value ? 44 : (card.title.length > 60 ? 54 : 64);
+  if (card.kind === 'summary') return drawSummary({ card, th, g1, g2, g3, g4, fonts, login, name, avatar, site, domain, markUrl });
   const html = `
   <div style="display:flex;flex-direction:column;width:1200px;height:630px;background:#1c1c1c;position:relative;font-family:Figtree;color:#fff;overflow:hidden">
     <div style="display:flex;position:absolute;left:-260px;top:-300px;width:760px;height:760px;border-radius:50%;background-image:radial-gradient(circle, ${g4} 0%, ${g3} 22%, ${g2} 45%, ${g1} 62%, rgba(28,28,28,0) 72%)"></div>
@@ -68,9 +69,71 @@ export async function drawCard({ card, login, name, avatar, site: siteName, mark
     </div>
     <div style="display:flex;width:1200px;justify-content:space-between;align-items:center;padding:0 64px 40px 64px;font-size:22px;color:rgba(255,255,255,0.7)">
       <div style="display:flex">Rewind your own year in code</div>
-      <div style="display:flex;align-items:baseline;color:#fff"><div style="display:flex;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">${esc(site)}</div><div style="display:flex;font-size:19px;color:rgba(255,255,255,0.55)">${esc(domain)}</div></div>
+      <div style="display:flex;align-items:baseline;color:#fff"><div style="display:flex;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">${esc(site)}</div><div style="display:flex;font-size:25px;color:rgba(255,255,255,0.7)">${esc(domain)}</div></div>
     </div>
   </div>`;
   // Whitespace between tags would become flex items and push the rows off their edges.
+  return new ImageResponse(html.replace(/>\s+</g, '><').trim(), { width: 1200, height: 630, fonts, format: 'png' });
+}
+
+// ---------- the summary page's preview: the whole summary card, landscape ----------
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const ALPHA = { '-1': 0.07, 0: 0.14, 1: 0.38, 2: 0.6, 3: 0.82, 4: 1 };
+
+function header({ markUrl, avatar, name, login }) {
+  return `<div style="display:flex;width:1200px;justify-content:space-between;align-items:center;padding:40px 64px 0 64px">
+      <div style="display:flex;align-items:center">
+        <img src="${markUrl}" width="72" height="72"/>
+        <div style="display:flex;margin-left:16px;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">GIT REWIND</div>
+      </div>
+      <div style="display:flex;align-items:center">
+        ${avatar ? `<img src="${esc(avatar)}" width="72" height="72" style="border-radius:36px;margin-right:18px"/>` : ''}
+        <div style="display:flex;flex-direction:column;align-items:flex-start">
+          <div style="display:flex;font-weight:700;font-size:26px">${esc(name || login)}</div>
+          <div style="display:flex;font-size:22px;color:rgba(255,255,255,0.7)">@${esc(login)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+async function drawSummary({ card, th, g1, g2, g3, g4, fonts, login, name, avatar, site, domain, markUrl }) {
+  const key = th.key;
+  const label = (t) => `<div style="display:flex;font-size:20px;color:${rgba(key, 0.8)};margin-bottom:6px">${esc(t)}</div>`;
+  const list = (title, items) => `<div style="display:flex;flex-direction:column;width:330px">${label(title)}${(items.length ? items : ['–']).map((t, i) => `<div style="display:flex;font-weight:700;font-size:24px;line-height:1.3;color:${key}">${i + 1} ${esc(t.length > 22 ? t.slice(0, 21) + '…' : t)}</div>`).join('')}</div>`;
+  const stat = (title, value) => `<div style="display:flex;flex-direction:column">${label(title)}<div style="display:flex;font-weight:700;font-size:36px;line-height:1.05;color:${key}">${esc(value)}</div></div>`;
+  const pitch = 16, cell = 13;
+  const graph = `<div style="display:flex">${card.weeks.map((w) => `<div style="display:flex;flex-direction:column;margin-right:${pitch - cell}px">${w.map((lv) => `<div style="display:flex;width:${cell}px;height:${cell}px;margin-bottom:${pitch - cell}px;border-radius:2px;background:${rgba(key, ALPHA[lv])}"></div>`).join('')}</div>`).join('')}</div>`;
+  const html = `
+  <div style="display:flex;flex-direction:column;width:1200px;height:630px;background:#1c1c1c;position:relative;font-family:Figtree;color:#fff;overflow:hidden">
+    <div style="display:flex;position:absolute;right:-300px;top:-340px;width:820px;height:820px;border-radius:50%;background-image:radial-gradient(circle, ${g4} 0%, ${g3} 22%, ${g2} 45%, ${g1} 62%, rgba(28,28,28,0) 72%)"></div>
+    <div style="display:flex;position:absolute;left:0;top:0;width:1200px;height:630px;background-image:linear-gradient(90deg, rgba(28,28,28,0.9) 0%, rgba(28,28,28,0.75) 55%, rgba(28,28,28,0.2) 100%)"></div>
+    ${header({ markUrl, avatar, name, login })}
+    <div style="display:flex;flex-direction:column;padding:18px 64px 0 64px">
+      <div style="display:flex;font-weight:700;font-size:26px;color:${key};margin-bottom:16px">${esc(card.eyebrow)}</div>
+      <div style="display:flex">
+        ${list('Top languages', card.langs)}
+        ${list('Top repos', card.repos)}
+        <div style="display:flex;flex-direction:column;width:412px">
+          ${label('Dev type')}
+          <div style="display:flex;font-family:Archivo;font-weight:900;font-size:36px;line-height:1.1;color:${key}">${esc(card.value)}</div>
+        </div>
+      </div>
+      <div style="display:flex;margin-top:26px;align-items:flex-start">
+        <div style="display:flex;flex-direction:column;margin-right:36px">
+          ${label(card.graphLabel)}
+          ${graph}
+        </div>
+        <div style="display:flex;flex-direction:column">
+          ${stat('Contributions', card.contributions)}
+          <div style="display:flex;height:12px"></div>
+          ${stat('Longest streak', card.streak)}
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;position:absolute;left:0;bottom:0;width:1200px;justify-content:space-between;align-items:center;padding:0 64px 30px 64px;font-size:22px;color:rgba(255,255,255,0.7)">
+      <div style="display:flex">Rewind your own year in code</div>
+      <div style="display:flex;align-items:baseline;color:#fff"><div style="display:flex;font-family:Archivo;font-weight:900;font-size:26px;letter-spacing:0.02em">${esc(site)}</div><div style="display:flex;font-size:25px;color:rgba(255,255,255,0.7)">${esc(domain)}</div></div>
+    </div>
+  </div>`;
   return new ImageResponse(html.replace(/>\s+</g, '><').trim(), { width: 1200, height: 630, fonts, format: 'png' });
 }

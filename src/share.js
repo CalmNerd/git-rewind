@@ -1,6 +1,7 @@
 // Share card export: draws the 9:16 card at 1080 x 1920 on a canvas, matching the on-screen .w26-sharecard
 // (293.4 x 521.3 pt), and saves or shares it as a PNG.
 import { siteParts } from './config.js';
+import { yearGraph, LEVEL_ALPHA } from './graph.js';
 import { fmt, sized } from './util.js';
 
 const W = 1080, H = 1920, K = W / 293.4;
@@ -54,7 +55,7 @@ export async function renderShareCard(m) {
   ctx.putImageData(g, 0, 0);
 
   // Photo
-  const ps = 171.3 * K, px = (W - ps) / 2, py = 44 * K;
+  const ps = 120 * K, px = (W - ps) / 2, py = 34 * K;
   const img = await loadImage(sized(m.user.avatar, 640));
   if (img) ctx.drawImage(img, px, py, ps, ps); else { ctx.fillStyle = '#232323'; ctx.fillRect(px, py, ps, ps); }
 
@@ -63,7 +64,7 @@ export async function renderShareCard(m) {
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   ctx.textAlign = 'center';
   ctx.font = `900 ${13 * K}px Archivo, "Arial Black", sans-serif`;
-  ctx.fillText(fitText(ctx, '@' + m.user.login, W * 0.85), W / 2, 238 * K);
+  ctx.fillText(fitText(ctx, '@' + m.user.login, W * 0.85), W / 2, 178 * K);
   if ('fontStretch' in ctx) ctx.fontStretch = 'normal';
   ctx.textAlign = 'left';
 
@@ -76,28 +77,42 @@ export async function renderShareCard(m) {
     items.forEach((t, i) => ctx.fillText(fitText(ctx, `${i + 1} ${t}`, maxW), x, top + (12 + 6 + 15.67 * (i + 1)) * K));
   };
   // Row 1: top 3 languages and repos.
-  list(colX[0], 252 * K, 'Top Languages', (m.languages.length ? m.languages.slice(0, 3) : [{ name: '–' }]).map((l) => l.name), colX[1] - colX[0] - 10 * K);
-  list(colX[1], 252 * K, 'Top Repos', (m.topRepos.length ? m.topRepos.slice(0, 3) : [{ name: '–' }]).map((r) => r.name), colW);
+  list(colX[0], 190 * K, 'Top Languages', (m.languages.length ? m.languages.slice(0, 3) : [{ name: '–' }]).map((l) => l.name), colX[1] - colX[0] - 10 * K);
+  list(colX[1], 190 * K, 'Top Repos', (m.topRepos.length ? m.topRepos.slice(0, 3) : [{ name: '–' }]).map((r) => r.name), colW);
 
-  // Row 2: contributions and the longest streak.
+  // Row 2: the year's contribution graph, one row of 53 weeks.
+  ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
+  ctx.fillText(`${m.year} in contributions`, colX[0], 282 * K);
+  {
+    const weeks = yearGraph(m), gw = W * 0.85, pitch = gw / weeks.length, cell = pitch - 0.9 * K, gy = 291.67 * K;
+    weeks.forEach((w, x) => w.forEach((lv, y) => {
+      ctx.globalAlpha = LEVEL_ALPHA[lv];
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(colX[0] + x * pitch, gy + y * pitch, cell, cell, 0.8 * K); else ctx.rect(colX[0] + x * pitch, gy + y * pitch, cell, cell);
+      ctx.fill();
+    }));
+    ctx.globalAlpha = 1;
+  }
+
+  // Row 3: contributions and the longest streak.
   const stat = (x, title, value, maxW) => {
     ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
-    ctx.fillText(title, x, 348 * K);
+    ctx.fillText(title, x, 349 * K);
     ctx.font = `700 ${22 * K}px Figtree, sans-serif`;
-    ctx.fillText(fitText(ctx, value, maxW), x, 377 * K);
+    ctx.fillText(fitText(ctx, value, maxW), x, 378 * K);
   };
   const streak = m.derived?.longestStreak;
   stat(colX[0], 'Contributions', fmt(m.totals.contributions ?? m.totals.contributionsEstimate), colX[1] - colX[0] - 10 * K);
   stat(colX[1], 'Longest streak', streak ? `${fmt(streak)} ${streak === 1 ? 'day' : 'days'}` : '–', colW);
 
-  // Row 3: the dev type, full width, up to two lines.
+  // Row 4: the dev type, full width, up to two lines.
   const fullW = W * (1 - 0.15);
   ctx.font = `400 ${13.3 * K}px Figtree, sans-serif`;
-  ctx.fillText('Dev type', colX[0], 404 * K);
+  ctx.fillText('Dev type', colX[0], 406 * K);
   ctx.font = `700 ${18 * K}px Figtree, sans-serif`;
   const words = m.archetype.name.replace(/^The /, '').split(' '), lines = [''];
   for (const w of words) { const t = lines[lines.length - 1] ? lines[lines.length - 1] + ' ' + w : w; if (ctx.measureText(t).width > fullW && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; }
-  lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, fullW), colX[0], (427 + i * 21) * K));
+  lines.slice(0, 2).forEach((l, i) => ctx.fillText(fitText(ctx, l, fullW), colX[0], (429 + i * 21) * K));
 
   // Foot: the logo, and the site name with its domain smaller and muted.
   const fy = H - 16 * K - 13 * K, mx = colX[0] + 13 * K, r = 13 * K;
@@ -106,9 +121,9 @@ export async function renderShareCard(m) {
   const right = W - 0.075 * W;
   ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
   const base = fy + 4 * K;
-  ctx.font = `400 ${8 * K}px Figtree, sans-serif`;
+  ctx.font = `400 ${10 * K}px Figtree, sans-serif`;
   const dw = domain ? ctx.measureText(domain).width : 0;
-  if (domain) { ctx.globalAlpha = 0.6; ctx.fillStyle = key; ctx.fillText(domain, right, base); ctx.globalAlpha = 1; }
+  if (domain) { ctx.globalAlpha = 0.7; ctx.fillStyle = key; ctx.fillText(domain, right, base); ctx.globalAlpha = 1; }
   ctx.fillStyle = key;
   if ('fontStretch' in ctx) ctx.fontStretch = 'expanded';
   ctx.font = `900 ${11 * K}px Archivo, "Arial Black", sans-serif`;

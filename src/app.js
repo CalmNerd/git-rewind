@@ -161,7 +161,6 @@ function play(model, shareModel = model, startId = null) {
       if (n) { n.textContent = '0'; setTimeout(() => { if (pager.index() === i) staged = stagedCount(n); }, RM ? 0 : 200); }
       if (i > 0) { swiped = true; hideHint(); }
       document.querySelector('#story').dataset.page = spec.id;
-      if (spec.id === 'share') countFinished(model);
       if (spec.id === 'share') el.querySelectorAll('.w26-sharecard canvas[data-w26-field]').forEach((c) => c.__w26?.redraw?.());
     },
   });
@@ -313,26 +312,17 @@ function play(model, shareModel = model, startId = null) {
 const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.2M6.8 8.4 12 3.2l5.2 5.2M5 12.5v7.3h14v-7.3"/></svg>';
 
 // A public story links to itself (and the page); a connected story is private, so its link is the site.
-// Counts a finished story once per story, where the Worker runs (it serves /api/seen). Only the login is sent; the
-// Worker keeps a hash of it to count unique developers and never shows names. Demo stories are not counted.
-let counted = null;
-function countFinished(model) {
-  if (!PATH_LINKS || new URLSearchParams(location.search).has('demo') || counted === model) return;
-  counted = model;
-  fetch('/api/seen', { method: 'POST', keepalive: true, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ login: model.user.login, mode: model.mode }) }).catch(() => {});
-}
-
-// The landing's "N devs have rewound their 2026" line, when the Worker has counts. Hidden otherwise.
+// The landing's "N visits and counting" line, when the Worker keeps counts. Hidden otherwise.
 async function showCount() {
   if (!PATH_LINKS) return;
   try {
     const r = await fetch('/api/stats');
     if (!r.ok) return;
-    const { devs } = await r.json();
-    if (!(devs > 0)) return;
+    const { visits } = await r.json();
+    if (!(visits > 0)) return;
     const el = $('#rw-count');
-    el.querySelector('b').textContent = devs.toLocaleString('en-US');
-    el.querySelector('span').textContent = devs === 1 ? 'dev has rewound their 2026' : 'devs have rewound their 2026';
+    el.querySelector('b').textContent = visits.toLocaleString('en-US');
+    el.querySelector('.rw-count__t > span').textContent = visits === 1 ? 'visit and counting' : 'visits and counting';
     el.hidden = false;
     requestAnimationFrame(() => el.classList.add('is-in'));
   } catch { /* no counter: no line */ }

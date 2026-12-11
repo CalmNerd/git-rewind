@@ -57,13 +57,13 @@ Then:
 3. Submit `https://<your domain>/sitemap.xml` in Google Search Console, and check a link in LinkedIn's
    [Post Inspector](https://www.linkedin.com/post-inspector/) or by pasting it into a draft post on X.
 
-### Rewind counter (optional)
+### Visit counter (optional)
 
-The Worker can keep all-time counts in a D1 database: `/u/` link views (once per viewer per link per day),
-finished stories (a story that reaches its summary card, once per developer per day) and unique developers.
-Crawlers, link-preview fetchers and headless browsers are not counted. Usernames are never stored: only a salted
-hash, to dedupe. `GET /api/stats` returns `{ devs, stories, linkViews }`, and the landing shows
-"N devs have rewound their 2026". With no database bound, the counter is off and the line stays hidden.
+The Worker can keep all-time visit counts in a D1 database: hits on the landing (`/`) and on story links
+(`/u/...`). A viewer counts once per day per page; crawlers, link-preview fetchers and headless browsers don't count.
+No usernames or IPs are stored, only salted hashes to dedupe. `GET /api/stats` returns `{ visits, home, links }`,
+and the landing shows "N visits and counting" between laurels. With no database bound, counting is off and the line
+stays hidden.
 
 ```bash
 npx wrangler d1 create git-rewind                        # prints a database_id
@@ -101,8 +101,8 @@ error and fallback paths.
 | `src/share.js` | 1080 × 1920 PNG export and Web Share |
 | `src/sound.js` | The generated coding soundtrack behind the sound button |
 | `src/preview.js` | The words on each page's link-preview card |
-| `worker/` | Cloudflare Worker: page links, preview images, SEO tags, sitemap, the rewind counter |
-| `migrations/` | D1 tables for the counter |
+| `worker/` | Cloudflare Worker: page links, preview images, SEO tags, sitemap, the visit counter |
+| `migrations/` | D1 tables for the visit counter |
 | `assets/w26/` | The design system (tokens, components, behaviours) the story is built on |
 
 ## Notes

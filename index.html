@@ -42,8 +42,8 @@
   <canvas id="landing-art" class="rw-landing__art" aria-hidden="true"></canvas>
   <i class="w26-grain rw-landing__grain"></i>
   <div class="rw-landing__inner">
-    <p class="rw-brand" data-reveal><span class="rw-mark" aria-hidden="true"></span>Git Rewind</p>
-    <p class="w26-eyebrow rw-landing__eyebrow" data-reveal>2026 edition</p>
+    <div class="rw-brand" data-reveal><span class="rw-mark" aria-hidden="true"></span><span class="rw-brand__txt"><span>Git Rewind</span><small class="w26-eyebrow">2026 edition</small></span></div>
+    <p id="rw-count" class="rw-count" hidden><svg class="rw-laurel" viewBox="0 0 20 40" aria-hidden="true"><path d="M15 38C7 33 4 24 6 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="10.5" cy="34" rx="3.1" ry="5.2" transform="rotate(-62 10.5 34)"/><ellipse cx="6.6" cy="27.5" rx="3.0" ry="5.0" transform="rotate(-38 6.6 27.5)"/><ellipse cx="5" cy="20.5" rx="2.9" ry="4.8" transform="rotate(-14 5 20.5)"/><ellipse cx="5.6" cy="13.4" rx="2.8" ry="4.6" transform="rotate(10 5.6 13.4)"/><ellipse cx="8.4" cy="7.2" rx="2.7" ry="4.4" transform="rotate(34 8.4 7.2)"/><ellipse cx="11.6" cy="30" rx="2.7" ry="4.4" transform="rotate(-110 11.6 30)"/><ellipse cx="10.4" cy="23" rx="2.6" ry="4.2" transform="rotate(-90 10.4 23)"/><ellipse cx="10.6" cy="16" rx="2.5" ry="4.0" transform="rotate(-70 10.6 16)"/></g></svg><span class="rw-count__t"><b></b> <span></span></span><svg class="rw-laurel rw-laurel--r" viewBox="0 0 20 40" aria-hidden="true"><path d="M15 38C7 33 4 24 6 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="10.5" cy="34" rx="3.1" ry="5.2" transform="rotate(-62 10.5 34)"/><ellipse cx="6.6" cy="27.5" rx="3.0" ry="5.0" transform="rotate(-38 6.6 27.5)"/><ellipse cx="5" cy="20.5" rx="2.9" ry="4.8" transform="rotate(-14 5 20.5)"/><ellipse cx="5.6" cy="13.4" rx="2.8" ry="4.6" transform="rotate(10 5.6 13.4)"/><ellipse cx="8.4" cy="7.2" rx="2.7" ry="4.4" transform="rotate(34 8.4 7.2)"/><ellipse cx="11.6" cy="30" rx="2.7" ry="4.4" transform="rotate(-110 11.6 30)"/><ellipse cx="10.4" cy="23" rx="2.6" ry="4.2" transform="rotate(-90 10.4 23)"/><ellipse cx="10.6" cy="16" rx="2.5" ry="4.0" transform="rotate(-70 10.6 16)"/></g></svg></p>
     <h1 class="rw-landing__h" data-reveal="title">Your code had a year.<br><span>Let’s rewind it.</span></h1>
     <p class="rw-landing__body" data-reveal="fade">A year of commits, chaos and creation, told one screen at a time.</p>
 
@@ -56,7 +56,6 @@
       <button class="w26-pill" type="submit">Rewind my 2026</button>
     </form>
     <p class="rw-landing__small" data-reveal="fade">No account required. Public data only.</p>
-    <p id="rw-count" class="rw-count" hidden><i aria-hidden="true"></i><b></b><span></span></p>
 
     <div class="rw-landing__more" data-reveal="fade">
       <button id="token-toggle" class="w26-pill w26-pill--sm rw-ghost" type="button" aria-expanded="false" aria-controls="token-box">Go deeper with a token</button>

@@ -188,17 +188,19 @@ if (WORKER) {
   await mockGitHub(page);
   await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}`);
   await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
-  const n = await page.evaluate(() => window.__rewind.pages.length);
-  for (let i = 1; i < n; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); }
-  await page.waitForTimeout(800);
-  const after = await stats();
-  ok(after.stories === before.stories + 1, `finishing a story counts it (${before.stories} to ${after.stories})`);
-  ok(after.devs >= 1 && after.devs >= before.devs, `unique developers counted (${after.devs})`);
-  ok(after.linkViews === before.linkViews + 1, 'opening a /u/ link counts a view');
-  ok(!JSON.stringify(after).includes(demo.DEMO_LOGIN), 'stats never include usernames');
+  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}/dna`); // same viewer, same person: not counted again today
   await page.goto(`${WORKER}/`);
+  await page.goto(`${WORKER}/`);
+  await page.waitForTimeout(500);
+  const after = await stats();
+  ok(after.links === before.links + 1, `a /u/ link counts once per viewer per day (${before.links} to ${after.links})`);
+  ok(after.home === before.home + 1, `the landing counts once per viewer per day (${before.home} to ${after.home})`);
+  ok(after.visits === after.home + after.links, 'visits is the sum');
+  ok(!JSON.stringify(after).includes(demo.DEMO_LOGIN), 'stats never include usernames');
+  const bot = await fetch(`${WORKER}/u/someone`, { headers: { 'user-agent': 'Twitterbot/1.0' } });
+  ok(bot.ok && (await stats()).links === after.links, 'preview crawlers are not counted');
   await page.waitForSelector('#rw-count:not([hidden])', { timeout: 5000 }).catch(() => {});
-  ok(/\d+\s*devs? ha(ve|s) rewound their 2026/.test(await page.evaluate(() => document.querySelector('#rw-count').innerText)), 'landing shows the rewind count');
+  ok(/[\d,]+\s*visits? and counting/.test(await page.evaluate(() => document.querySelector('#rw-count').innerText)), 'landing shows the visit count');
   await page.screenshot({ path: '/tmp/rw-count.png' });
 }
 

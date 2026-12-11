@@ -22,7 +22,7 @@ SITE_URL = "https://gitrewind.mohitsingh.cloud"
 # The name printed on preview images.
 SITE_NAME = "GitRewind.mohitsingh.cloud"
 
-# The rewind counter (worker/counts.js). Create the database once, put its id here, apply the migration, then
+# The visit counter (worker/counts.js): hits on / and /u/. Create the database once, put its id here, apply the migration, then
 # uncomment these four lines and deploy:
 #   npx wrangler d1 create git-rewind
 #   npx wrangler d1 migrations apply git-rewind --remote

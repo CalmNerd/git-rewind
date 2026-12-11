@@ -17,7 +17,6 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-brand { font-size: 17px; }
 /* the plain logo at full size: download footers and the share card */
 .rw-mark--disc { background: url(mark.svg) center / contain no-repeat; }
-.rw-landing__eyebrow { margin-bottom: 18px; }
 .rw-landing__h { margin: 0; font-weight: 900; font-size: clamp(36px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--key); }
 .rw-landing__h span { font-weight: 450; letter-spacing: 0; }
 .rw-landing__body { margin: 22px 0 36px; max-width: 30em; font: 400 18px/26px var(--font-body); }
@@ -270,11 +269,17 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capfoot__name b { font-weight: 900; }
 .rw-capfoot__name small { font: 400 10px/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
 
-/* landing: the all-time "N devs have rewound" line, a live dot and a glowing count */
-.rw-count { display: inline-flex; align-items: center; gap: 0; margin: 16px 0 0; padding: 8px 14px 8px 12px; border-radius: var(--radius-pill); background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); font: 400 14px/18px var(--font-body); color: rgba(255, 255, 255, 0.8); opacity: 0; transform: translateY(6px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
+/* landing: the brand lockup, logo as tall as its two lines (name, then the edition) */
+.rw-brand { gap: 12px; margin-bottom: 26px; }
+.rw-brand .rw-mark { width: 56px; height: 56px; margin: -5px -4px -5px -6px; }
+.rw-brand__txt { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.rw-brand__txt > span { font-size: 19px; line-height: 22px; }
+.rw-brand__txt small { margin: 0; font-size: 13px; line-height: 16px; }
+
+/* landing: the all-time visit count between laurels, where the edition line used to be */
+.rw-count { display: inline-flex; align-items: center; gap: 12px; margin: 0 0 18px; font: 400 16px/22px var(--font-body); color: rgba(255, 255, 255, 0.6); opacity: 0; transform: translateY(6px); transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out); }
 .rw-count.is-in { opacity: 1; transform: none; }
 .rw-count[hidden] { display: none; }
-.rw-count i { width: 8px; height: 8px; margin-right: 10px; border-radius: 50%; background: var(--key); box-shadow: 0 0 10px var(--key); animation: rw-pulse 2400ms var(--ease-in-out) infinite; }
-.rw-count b { margin-right: 0.3em; font: 800 15px/18px var(--font-body); color: var(--key); text-shadow: var(--glow-hero); }
-@keyframes rw-pulse { 50% { opacity: 0.35; box-shadow: 0 0 2px var(--key); } }
-@media (prefers-reduced-motion: reduce) { .rw-count i { animation: none; } }
+.rw-count b { font-weight: 700; color: var(--white); }
+.rw-laurel { width: 19px; height: 38px; flex: none; color: rgba(255, 255, 255, 0.34); }
+.rw-laurel--r { transform: scaleX(-1); }

@@ -262,6 +262,7 @@ function play(model, shareModel = model, startId = null) {
     // Anywhere on the share corner (icon, its label, the space around them) toggles the menu.
     const inMenu = e.target.closest('.rw-menu');
     const corner = !inMenu && e.target.closest('.rw-sharectl');
+    if (corner && !corner.closest('.w26-controls.is-in')) { e.stopPropagation(); return; } // not shown yet
     const btn = corner ? corner.querySelector(':scope > .w26-iconbtn') : null;
     const item = e.target.closest('.rw-menu [data-menu]');
     if (!btn && !item && !e.target.closest('.rw-menu')) { closeMenus(pagerEl); return; }

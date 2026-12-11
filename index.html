@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://gitrewind.mohitsingh.cloud/assets/og.jpg">
 <meta name="twitter:image:alt" content="Git Rewind 2026: your code had a year. Let's rewind it.">
 <script type="application/ld+json" id="ld">{"@context":"https://schema.org","@type":"WebApplication","name":"Git Rewind 2026","url":"https://gitrewind.mohitsingh.cloud/","image":"https://gitrewind.mohitsingh.cloud/assets/og.jpg","description":"A year of commits, chaos and creation. Enter a GitHub username and rewind your 2026 in code, one screen at a time.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"CalmNrd","url":"https://x.com/CalmNrd"},"isAccessibleForFree":true}</script>
-<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/mark-static.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="assets/w26/tokens.css">
@@ -72,19 +72,23 @@
         (<code>read:user</code>, <code>repo</code>). Sent only to GitHub, never saved.<br>Adds private totals, coding hours and 2025 vs 2026.</p>
     </div>
   </div>
-  <p class="rw-landing__foot">Made by <a href="https://x.com/CalmNrd" target="_blank" rel="noopener">@CalmNrd</a> · Code on <a href="https://github.com/CalmNerd/git-rewind" target="_blank" rel="noopener">GitHub</a> · Not affiliated with GitHub.
+  <p class="rw-landing__foot">Made by <a href="https://x.com/CalmNrd" target="_blank" rel="noopener">@CalmNrd</a> · Code on <a href="https://github.com/CalmNerd/git-rewind" target="_blank" rel="noopener">GitHub</a><span class="rw-landing__note"><span class="rw-landing__sep"> · </span>Not affiliated with GitHub.</span>
     <span class="rw-landing__credit">Design language <a href="https://github.com/Dhaiwat10/spotify-wrapped-design-language" target="_blank" rel="noopener">inspiration</a></span></p>
 </main>
 
 <!-- Loading -->
 <div id="loading" class="rw-stagebox" hidden>
   <div class="rw-frame">
-    <section class="w26-story" data-theme="lilac">
+    <!-- The intro while the data loads. It is laid out exactly like the first story page (avatar, handle, two-line
+         title, one-line body), so the logo sits where the person's photo appears and hands over to it. -->
+    <section class="w26-story rw-intro" data-theme="lilac">
       <canvas id="loading-art" class="w26-story__art" aria-hidden="true"></canvas><i class="w26-grain"></i>
       <div class="w26-story__body">
-        <span class="rw-loading-dots" data-reveal aria-hidden="true"><i></i><i></i><i></i></span>
-        <h2 class="w26-h w26-h--lg" data-reveal="title">Rewinding<br><span id="loading-who"></span></h2>
-        <p class="w26-body" id="loading-step" data-reveal="fade" aria-live="polite">Starting up</p>
+        <span class="rw-intro__logo" data-reveal="tile" aria-hidden="true"></span>
+        <p class="w26-eyebrow rw-handle" data-reveal>Git Rewind</p>
+        <h2 class="w26-h w26-h--lg" data-reveal="title">Your code had<br>a year</h2>
+        <p class="w26-body" data-reveal="fade">Let’s rewind it, one screen at a time.</p>
+        <p class="rw-sr" id="loading-step" aria-live="polite">Starting up</p>
       </div>
     </section>
   </div>

@@ -2,6 +2,7 @@
 // returns the words for that page's card. The Worker draws them (worker/og.js); nothing here touches the DOM.
 import { BRAND } from './config.js';
 import { fmt, pct, MONTHS, hourLabel, plural } from './util.js';
+import { yearGraph } from './graph.js';
 
 // Each theme's key colour and its glow ramp, from assets/w26/tokens.css and the gold theme in assets/app.css.
 export const THEMES = {
@@ -53,8 +54,21 @@ export function previewFor(m, pageId) {
         m.hours.nightShare != null ? `${pct(m.hours.nightShare)} of pushes after dark` : '') : previewFor(m, 'opening');
     case 'community':
       return card('lime', 'Your community', fmt(m.user.followers ?? 0), 'followers', t.prsExternal ? `${plural(t.prsExternal, 'pull request')} to other people's repos` : '');
+    case 'share': {
+      // The whole summary card: languages, repos, the year's graph, contributions, streak and dev type.
+      const type = m.archetype ? m.archetype.name.replace(/^The /, '') : '';
+      return {
+        ...card(m.archetype?.theme || m.theme || 'lilac', `This was my ${y} in code`, type, `${fmt(contribs)} contributions`),
+        kind: 'summary',
+        langs: (m.languages || []).slice(0, 3).map((l) => l.name),
+        repos: (m.topRepos || []).slice(0, 3).map((r) => r.name),
+        contributions: fmt(contribs),
+        streak: d.longestStreak ? plural(d.longestStreak, 'day') : '–',
+        weeks: yearGraph(m),
+        graphLabel: `${y} in contributions`,
+      };
+    }
     case 'personality':
-    case 'share':
       return m.archetype ? card(m.archetype.theme || 'lilac', `${y} developer type`, m.archetype.name.replace(/^The /, ''),
         m.archetype.tagline || '', (m.archetype.stats || []).map(([k, v]) => `${k} ${v}`).join(' · ')) : previewFor(m, 'opening');
     case 'timeline':

@@ -23,20 +23,22 @@ export default {
     const url = new URL(request.url);
     const origin = (env.SITE_URL || url.origin).replace(/\/$/, '');
     const path = url.pathname;
+    // Every route is awaited inside the try, so a failure anywhere falls back to the static site instead of a
+    // Cloudflare 1101 error page.
     try {
       if (path === '/' || path === '/index.html') {
         if (!url.search) ctx.waitUntil(countView(env, request, 'home').catch((e) => console.error('count', e)));
-        return landing(request, env, origin);
+        return await landing(request, env, origin);
       }
       if (path === '/robots.txt') return text(`User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${origin}/sitemap.xml\n`, 'text/plain');
       if (path === '/sitemap.xml') return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${origin}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>\n`, 'application/xml');
-      if (path === '/api/stats') return stats(env);
+      if (path === '/api/stats') return await stats(env);
       let m = path.match(/^\/u\/([^/]+)(?:\/([a-z]+))?\/?$/);
-      if (m) return story(request, env, ctx, origin, m[1], m[2]);
+      if (m) return await story(request, env, ctx, origin, m[1], m[2]);
       m = path.match(/^\/og\/([^/]+)\/([a-z]+)\.png$/);
-      if (m) return image(request, env, ctx, origin, m[1], m[2]);
+      if (m) return await image(request, env, ctx, origin, m[1], m[2]);
     } catch (e) {
-      console.error(e);
+      console.error('route failed', path, e && e.stack || e);
     }
     return env.ASSETS.fetch(request);
   },
@@ -145,16 +147,23 @@ async function image(request, env, ctx, origin, login, page) {
   if (hit) return hit;
   let m;
   try { m = await model(env, login); } catch (e) { return generic(); }
-  const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark.svg', request.url)))).text();
-  const res = await drawCard({
-    card: previewFor(m, page),
-    login: m.user.login,
-    name: m.user.name,
-    avatar: m.user.avatar ? `${m.user.avatar}${m.user.avatar.includes('?') ? '&' : '?'}s=144` : null,
-    site: (env.SITE_NAME || new URL(origin).host),
-    markUrl: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(markSvg)))}`,
-  });
-  const out = new Response(await res.arrayBuffer(), { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${DAY}` } });
+  let out;
+  try {
+    const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark-static.svg', request.url)))).text();
+    const res = await drawCard({
+      card: previewFor(m, page),
+      login: m.user.login,
+      name: m.user.name,
+      avatar: m.user.avatar ? `${m.user.avatar}${m.user.avatar.includes('?') ? '&' : '?'}s=144` : null,
+      site: (env.SITE_NAME || new URL(origin).host),
+      markUrl: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(markSvg)))}`,
+    });
+    // The image is drawn as the body is read, so read it here, where a failure still falls back.
+    out = new Response(await res.arrayBuffer(), { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${DAY}` } });
+  } catch (e) {
+    console.error('og draw failed', e && e.stack || e);
+    return generic();
+  }
   ctx.waitUntil(cache.put(key, out.clone()));
   return out;
 }

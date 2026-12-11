@@ -7,6 +7,7 @@ import { fromPublic, fromConnected } from './model.js';
 import { publicStory, connectedStory } from './screens.js';
 import { downloadCard, shareCard, renderShareCard, saveBlob, shareBlob } from './share.js';
 import { capturePage } from './capture.js';
+import { initLogoHover } from './logo.js';
 import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
 const W26 = window.W26;
@@ -16,14 +17,36 @@ let current = null; // { model, pager, sound, stop[] }
 let lastRequest = null;
 
 function show(name) {
+  const from = document.body.dataset.view;
   for (const v of views) $(`#${v}`).hidden = v !== name;
   document.body.dataset.view = name;
+  // Intro to story: the intro stays on top while the first page builds underneath. Its logo sits exactly where
+  // the person's photo will be: the logo slides out to the left, then the photo fades in.
+  if (from === 'loading' && name === 'story' && !RM) {
+    const intro = $('#loading');
+    intro.hidden = false;
+    intro.classList.add('is-leaving');
+    document.body.classList.add('rw-handoff');
+    setTimeout(() => { intro.classList.remove('is-leaving'); if (document.body.dataset.view !== 'loading') intro.hidden = true; }, 700);
+    setTimeout(() => document.body.classList.remove('rw-handoff'), 800);
+  }
 }
 
 // ---------- the 402 x 874 frame, scaled to the window ----------
+// The story is designed on a 402 x 874 frame. On phones the frame fills the whole screen edge to edge: it is
+// scaled to the screen's width, and takes the screen's height, but never less than 800 design pixels (so every
+// page still fits when the browser's toolbars shorten the screen; then the frame is a little wider instead).
+// On larger screens it is scaled to fit and centred, like a phone on a desk.
+const SMALL = 600, MIN_H = 800;
 function fit() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const small = w < SMALL;
+  const s = small ? Math.min(w / 402, h / MIN_H) : Math.min(w / 402, h / 874);
+  const fw = small ? Math.round(w / s) : 402, fh = small ? Math.round(h / s) : 874;
+  document.documentElement.classList.toggle('is-phone', small);
   for (const el of document.querySelectorAll('.rw-frame')) {
-    const s = Math.min(window.innerWidth / 402, window.innerHeight / 874);
+    el.style.width = `${fw}px`;
+    el.style.height = `${fh}px`;
     el.style.transform = `translate(-50%, -50%) scale(${s.toFixed(4)})`;
   }
 }
@@ -68,10 +91,10 @@ function initLanding() {
 // ---------- loading and errors ----------
 function loading(label) {
   show('loading');
-  $('#loading-who').textContent = label;
-  $('#loading-step').textContent = 'Starting up';
+  $('#loading-step').textContent = `Rewinding ${label}`;
   const frame = $('#loading .w26-story');
-  if (!frame.__art) { frame.__art = W26.FieldArt($('#loading-art'), { kind: 'rings' }); W26.Grain($('#loading .w26-grain')); }
+  // The same field as the first story page, so the background carries straight on.
+  if (!frame.__art) { frame.__art = W26.FieldArt($('#loading-art'), { kind: 'arcs' }); W26.Grain($('#loading .w26-grain')); }
   W26.Reveal(frame);
   fit();
 }
@@ -420,6 +443,7 @@ function route() {
 
 function boot() {
   initLanding();
+  initLogoHover();
   showCount();
   $('#error-retry').addEventListener('click', () => (unlockAudio(), lastRequest ? start(lastRequest) : show('landing')));
   $('#error-home').addEventListener('click', () => { history.pushState(null, '', homePath()); show('landing'); });

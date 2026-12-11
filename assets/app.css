@@ -12,11 +12,17 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-landing__grain { z-index: -1; }
 .rw-landing__inner { box-sizing: border-box; width: 100%; max-width: 760px; padding: 96px 24px 72px; display: flex; flex-direction: column; align-items: center; }
 .rw-brand { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 28px; color: var(--white); font-weight: 900; font-size: 15px; letter-spacing: 0.01em; }
-.rw-mark { width: 30px; height: 30px; background: url(mark.svg) center / contain no-repeat; }
+.rw-mark { position: relative; width: 30px; height: 30px; }
+/* The logo files have room around the mark for its soft edges, so they are drawn a third larger than the box. */
+.rw-mark::before, .rw-intro__logo::before { content: ''; position: absolute; inset: -16.667%; background: url(mark-still.svg) center / contain no-repeat; }
+/* the landing logo plays its loop; small logos (header, card foot) stay still and play only on hover (src/logo.js) */
+.rw-brand .rw-mark::before { background-image: url(mark.svg); }
+.rw-topbrand[data-live] .rw-mark::before { background-image: var(--rw-mark-live); }
 .rw-brand .rw-mark { width: 40px; height: 40px; }
 .rw-brand { font-size: 17px; }
 /* the plain logo at full size: download footers and the share card */
-.rw-mark--disc { background: url(mark.svg) center / contain no-repeat; }
+.rw-mark--disc { background: url(mark-static.svg) center / contain no-repeat; }
+.rw-mark--disc::before { content: none; }
 .rw-landing__h { margin: 0; font-weight: 900; font-size: clamp(36px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -0.02em; text-wrap: balance; color: var(--key); }
 .rw-landing__h span { font-weight: 450; letter-spacing: 0; }
 .rw-landing__body { margin: 22px 0 36px; max-width: 30em; font: 400 18px/26px var(--font-body); }
@@ -35,6 +41,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-landing__foot { position: absolute; bottom: 16px; left: 0; right: 0; margin: 0; font: 400 13.5px/18px var(--font-body); color: rgba(255, 255, 255, 0.4); }
 .rw-landing__foot a { color: rgba(255, 255, 255, 0.72); font-weight: 600; text-decoration: none; }
 .rw-landing__foot a:hover { color: var(--white); text-decoration: underline; }
+/* smallest screens: the disclaimer gets its own row */
+@media (max-width: 420px) { .rw-landing__note { display: block; margin-top: 2px; } .rw-landing__sep { display: none; } }
 .rw-landing__credit { display: block; margin-top: 3px; font-size: 12.4px; color: rgba(255, 255, 255, 0.28); }
 .rw-landing__credit a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.18); }
 .rw-landing [data-reveal] { transition-property: opacity, transform; }
@@ -212,10 +220,10 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-capture *, .rw-capture *::before, .rw-capture *::after { transition: none !important; animation: none !important; }
 .is-capture .w26-controls, .is-capture .w26-timer, .is-capture .rw-hint, .is-capture .w26-dots--page, .is-capture .rw-actions, .is-capture .w26-sparkle { display: none !important; }
 .rw-capfoot { position: absolute; left: 24px; right: 24px; bottom: 30px; z-index: 6; display: flex; align-items: center; justify-content: space-between; color: var(--white); font-family: var(--font-display); font-stretch: var(--stretch-display); font-size-adjust: var(--cap-adjust); font-weight: 900; font-size: 13px; line-height: 16px; letter-spacing: 0.02em; }
-.rw-capfoot .rw-mark { width: 44px; height: 44px; }
+.rw-capfoot .rw-mark { width: 44px; height: 44px; background-image: url(mark-static.svg); } /* downloads: the still logo */
 
 /* share card foot: the logo on the left, the site name on the right */
-.rw-sharecard .w26-sharecard__foot::before { background: url(mark.svg) center / contain no-repeat transparent; border-radius: 0; width: 28px; height: 28px; }
+.rw-sharecard .w26-sharecard__foot::before { background: url(mark-still.svg) center / contain no-repeat transparent; border-radius: 0; width: 37.33px; height: 37.33px; margin: -4.67px; }
 .is-capture .w26-card__face--back { display: none !important; }
 
 /* ---------- round 4 ---------- */
@@ -263,11 +271,11 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 
 /* the site name: the name proper, then the rest of the host smaller and muted */
 .rw-site { display: inline-flex; align-items: baseline; text-transform: none; white-space: nowrap; }
-.rw-site small { font: 400 0.72em/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-site small { font: 400 0.92em/1 var(--font-body); font-stretch: normal; opacity: 0.7; letter-spacing: 0; }
 .rw-sharecard .w26-sharecard__foot { text-transform: none; font-size: 11px; }
 .rw-capfoot__name { display: inline-flex; align-items: baseline; white-space: nowrap; }
 .rw-capfoot__name b { font-weight: 900; }
-.rw-capfoot__name small { font: 400 10px/1 var(--font-body); font-stretch: normal; opacity: 0.6; letter-spacing: 0; }
+.rw-capfoot__name small { font: 400 13px/1 var(--font-body); font-stretch: normal; opacity: 0.7; letter-spacing: 0; }
 
 /* landing: the brand lockup, logo as tall as its two lines (name, then the edition) */
 .rw-brand { gap: 12px; margin-bottom: 26px; }
@@ -282,3 +290,36 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-count[hidden] { display: none; }
 .rw-count b { font-weight: 800; color: var(--key); text-shadow: var(--glow-hero); }
 .rw-laurel { width: 17px; height: 35px; flex: none; color: var(--ramp-2); }
+
+/* ---------- intro while loading: logo, name, line; laid out like the first story page ---------- */
+.rw-intro__logo { display: block; width: 112px; height: 112px; margin-bottom: 26px; position: relative; filter: drop-shadow(0 0 28px var(--key-glow)); }
+.rw-intro__logo::before { background-image: url(mark.svg); }
+.rw-intro .rw-intro__logo.is-in { animation: rw-breathe 2400ms var(--ease-in-out) 600ms infinite; }
+@keyframes rw-breathe { 50% { transform: scale(1.05); filter: drop-shadow(0 0 40px var(--key-glow)); } }
+/* Leaving: the words go first, so they never cross the first page's. Then the logo does what its own loop does:
+   it slides out to the left (ease-in, like the logo's exit), clipped to its spot, and then the person's photo
+   fades in on the same spot. The clip keeps room for the glow. */
+#loading.is-leaving { z-index: 50; pointer-events: none; background: transparent; }
+#loading.is-leaving .w26-story__art, #loading.is-leaving .w26-grain { animation: rw-fade-out 600ms var(--ease-out) forwards; }
+#loading.is-leaving .w26-story { background: transparent; }
+#loading.is-leaving .w26-story__body > :not(.rw-intro__logo) { animation: rw-fade-out 160ms linear forwards; }
+#loading.is-leaving .rw-intro__logo::before { background-image: url(mark-still.svg); }
+#loading.is-leaving .rw-intro__logo { animation: rw-slide-out 320ms cubic-bezier(0.55, 0, 0.8, 0.3) forwards; }
+.rw-handoff #story .rw-avatar { animation: rw-photo-in 500ms var(--ease-out) 300ms both !important; }
+@keyframes rw-fade-out { to { opacity: 0; } }
+.rw-sharecard .w26-sharecard__foot[data-live]::before { background-image: var(--rw-mark-live); }
+@keyframes rw-slide-out {
+  from { transform: none; clip-path: inset(-60px -60px -60px -60px); opacity: 1; filter: drop-shadow(0 0 28px var(--key-glow)) blur(0); }
+  to { transform: translateX(calc(-100% - 120px)); clip-path: inset(-60px -60px -60px calc(100% + 60px)); opacity: 0; filter: drop-shadow(0 0 28px var(--key-glow)) blur(8px); } }
+@keyframes rw-photo-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .rw-intro .rw-intro__logo.is-in { animation: none; } }
+
+/* ---------- summary card: smaller photo, and the year's contribution graph as its own row ---------- */
+.rw-sharecard .w26-sharecard__photo { width: 120px; height: 120px; margin-top: 34px; }
+.rw-sharecard .rw-sharecard__who { top: 162px; }
+.rw-sharecard .w26-sharecard__cols { top: 190px; }
+.rw-sharecard__graph { position: absolute; z-index: 2; left: 7.5%; right: 7.5%; top: 270px; }
+.rw-sharecard__graph h4 { margin: 0 0 6px; font: 400 13.3px/15.67px var(--font-body); }
+.rw-graph { display: block; width: 100%; height: auto; }
+.rw-sharecard .w26-sharecard__stats { top: 337px; }
+.rw-sharecard__type { top: 394px; }

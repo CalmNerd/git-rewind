@@ -10,3 +10,4 @@ wrangler.toml
 .wrangler
 .dev.vars
 README.md
+migrations

@@ -177,6 +177,31 @@ async function newPage(opts = {}) {
   ok(m3.calendarBasis.includes('90 days') && m3.totals.contributions == null && m3.totals.contributionsEstimate > 0, 'calendar outage falls back to events and labels the estimate');
 }
 
+// 4. The counter, only when a Worker with a D1 database is running too (see README):
+//    node tests/smoke.mjs http://localhost:8765 http://localhost:8789
+const WORKER = process.argv[3];
+if (WORKER) {
+  const stats = async () => (await (await fetch(WORKER + '/api/stats')).json());
+  const before = await stats();
+  // A normal browser user agent: the counter ignores headless browsers and bots.
+  const page = await newPage({ userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+  await mockGitHub(page);
+  await page.goto(`${WORKER}/u/${demo.DEMO_LOGIN}`);
+  await page.waitForFunction(() => window.__rewind, null, { timeout: 15000 });
+  const n = await page.evaluate(() => window.__rewind.pages.length);
+  for (let i = 1; i < n; i++) { await page.keyboard.press('ArrowRight'); await page.waitForTimeout(80); }
+  await page.waitForTimeout(800);
+  const after = await stats();
+  ok(after.stories === before.stories + 1, `finishing a story counts it (${before.stories} to ${after.stories})`);
+  ok(after.devs >= 1 && after.devs >= before.devs, `unique developers counted (${after.devs})`);
+  ok(after.linkViews === before.linkViews + 1, 'opening a /u/ link counts a view');
+  ok(!JSON.stringify(after).includes(demo.DEMO_LOGIN), 'stats never include usernames');
+  await page.goto(`${WORKER}/`);
+  await page.waitForSelector('#rw-count:not([hidden])', { timeout: 5000 }).catch(() => {});
+  ok(/\d+\s*devs? ha(ve|s) rewound their 2026/.test(await page.evaluate(() => document.querySelector('#rw-count').innerText)), 'landing shows the rewind count');
+  await page.screenshot({ path: '/tmp/rw-count.png' });
+}
+
 await browser.close();
 console.log(failures ? `\n${failures} check(s) failed` : '\nall checks passed');
 process.exit(failures ? 1 : 0);

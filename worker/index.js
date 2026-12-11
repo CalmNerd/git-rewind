@@ -48,7 +48,10 @@ const text = (body, type) => new Response(body, { headers: { 'content-type': `${
 
 // ---------- HTML: the same index.html, with the right tags for the page ----------
 async function indexHtml(request, env) {
-  return env.ASSETS.fetch(new Request(new URL('/index.html', request.url), { headers: request.headers }));
+  // Conditional headers are dropped: a 304 here would be rewritten into an empty page without its preview tags.
+  const headers = new Headers(request.headers);
+  for (const h of ['if-none-match', 'if-modified-since', 'if-match', 'if-unmodified-since', 'if-range', 'range']) headers.delete(h);
+  return env.ASSETS.fetch(new Request(new URL('/index.html', request.url), { headers }));
 }
 
 function withMeta(res, meta) {
@@ -115,6 +118,9 @@ async function story(request, env, ctx, origin, login, page = 'opening') {
     const m = await model(env, login);
     if (m) meta = metaFor(m, page);
   } catch (e) { /* the image route handles errors; the tags fall back to the plain title */ }
+  // A link-preview crawler asks for the image right after this page. Start drawing it now, so it is ready (or
+  // already cached) by then instead of the crawler timing out on a first, slow render.
+  ctx.waitUntil(previewImage(request, env, origin, login, page).catch((e) => console.error('warm', e && e.stack || e)));
   return withMeta(await indexHtml(request, env), {
     ...meta, url, image: `${origin}/og/${login.toLowerCase()}/${page}.png`, noindex: true, ld: siteLd(origin),
   });
@@ -141,29 +147,45 @@ async function model(env, login) {
 async function image(request, env, ctx, origin, login, page) {
   const generic = () => env.ASSETS.fetch(new Request(new URL('/assets/og.jpg', request.url)));
   if (!LOGIN.test(login) || !PUBLIC_PAGES.includes(page)) return generic();
+  const res = await previewImage(request, env, origin, login, page);
+  return res || generic();
+}
+
+// Draws (or finds in the cache) one person's preview image for a page. A render already under way in this
+// isolate is shared, so the page's warm-up and the crawler's request draw it once. Returns null on failure.
+const drawing = new Map();
+async function previewImage(request, env, origin, login, page) {
+  if (!LOGIN.test(login) || !PUBLIC_PAGES.includes(page)) return null;
   const cache = caches.default;
-  const key = new Request(new URL(`/og/${login.toLowerCase()}/${page}.png`, request.url));
+  const key = new Request(new URL(`/og/${login.toLowerCase()}/${page}.png`, origin));
   const hit = await cache.match(key);
   if (hit) return hit;
-  let m;
-  try { m = await model(env, login); } catch (e) { return generic(); }
-  let out;
-  try {
-    const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark-static.svg', request.url)))).text();
-    const res = await drawCard({
-      card: previewFor(m, page),
-      login: m.user.login,
-      name: m.user.name,
-      avatar: m.user.avatar ? `${m.user.avatar}${m.user.avatar.includes('?') ? '&' : '?'}s=144` : null,
-      site: (env.SITE_NAME || new URL(origin).host),
-      markUrl: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(markSvg)))}`,
-    });
-    // The image is drawn as the body is read, so read it here, where a failure still falls back.
-    out = new Response(await res.arrayBuffer(), { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${DAY}` } });
-  } catch (e) {
-    console.error('og draw failed', e && e.stack || e);
-    return generic();
+  const id = key.url;
+  if (!drawing.has(id)) {
+    drawing.set(id, (async () => {
+      try {
+        const m = await model(env, login);
+        const markSvg = await (await env.ASSETS.fetch(new Request(new URL('/assets/mark-static.svg', request.url)))).text();
+        const res = await drawCard({
+          card: previewFor(m, page),
+          login: m.user.login,
+          name: m.user.name,
+          avatar: m.user.avatar ? `${m.user.avatar}${m.user.avatar.includes('?') ? '&' : '?'}s=144` : null,
+          site: (env.SITE_NAME || new URL(origin).host),
+          markUrl: `data:image/svg+xml;base64,${btoa(unescape(encodeURIComponent(markSvg)))}`,
+        });
+        // The image is drawn as the body is read, so read it here, where a failure still falls back.
+        const png = await res.arrayBuffer();
+        await cache.put(key, new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${DAY}` } }));
+        return png;
+      } catch (e) {
+        console.error('og draw failed', login, page, e && e.stack || e);
+        return null;
+      } finally {
+        drawing.delete(id);
+      }
+    })());
   }
-  ctx.waitUntil(cache.put(key, out.clone()));
-  return out;
+  const png = await drawing.get(id);
+  return png && new Response(png, { headers: { 'content-type': 'image/png', 'content-length': String(png.byteLength), 'cache-control': `public, max-age=${DAY}` } });
 }

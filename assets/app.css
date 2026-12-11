@@ -152,6 +152,8 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-sharecard__who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 16px; box-sizing: border-box; position: absolute; z-index: 2; left: 0; right: 0; top: 222px; margin: 0; text-align: center; font-family: var(--font-display); font-stretch: var(--stretch-display); font-size-adjust: var(--cap-adjust); font-weight: 900; font-size: 13px; line-height: 16px; }
 .rw-sharecard .w26-sharecard__cols { top: 252px; }
 .rw-sharecard .w26-sharecard__big { overflow: hidden; text-overflow: ellipsis; padding-right: 6px; }
+/* the big numbers sit as close under their labels as the list items do: no extra line height above them */
+.rw-sharecard .w26-sharecard__big { line-height: 22px; margin-top: -2.5px; }
 .rw-sharepage .rw-actions { margin-top: 22px; }
 .rw-sharepage .rw-actions--sm { margin-top: 12px; }
 .rw-over { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }

@@ -210,10 +210,13 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-sharectl .w26-iconbtn { width: 48px; height: 48px; flex: none; opacity: 0; transform: scale(0.55); transition: opacity 350ms var(--ease-out) 160ms, transform 350ms var(--ease-out) 160ms; }
 .rw-sharectl .w26-iconbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rw-sharectl .w26-iconbtn[aria-expanded="true"] { background: var(--white); color: var(--on-white); }
-.rw-menu { position: absolute; right: 0; bottom: 60px; z-index: 20; min-width: 212px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 18px; background: rgba(28, 28, 28, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: rw-menu 220ms var(--ease-out); transform-origin: 100% 100%; }
-.rw-menu[hidden] { display: none; }
-.rw-menu button { height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--white); text-align: left; font: 700 15px/20px var(--font-body); white-space: nowrap; cursor: pointer; }
-.rw-menu button:hover, .rw-menu button:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
+.rw-menu, .rw-dlmenu { position: absolute; right: 0; bottom: 60px; z-index: 20; min-width: 212px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; border-radius: 18px; background: rgba(28, 28, 28, 0.92); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12), 0 12px 32px rgba(0, 0, 0, 0.5); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: rw-menu 220ms var(--ease-out); transform-origin: 100% 100%; }
+.rw-menu[hidden], .rw-dlmenu[hidden] { display: none; }
+/* the summary's Download: a small menu above the button, This page or Link preview */
+.rw-dlwrap { position: relative; display: inline-flex; }
+.rw-dlmenu { right: auto; left: 0; bottom: calc(100% + 8px); min-width: 180px; transform-origin: 0 100%; }
+.rw-menu button, .rw-dlmenu button { height: 42px; padding: 0 14px; border: 0; border-radius: 12px; background: none; color: var(--white); text-align: left; font: 700 15px/20px var(--font-body); white-space: nowrap; cursor: pointer; }
+.rw-menu button:hover, .rw-menu button:focus-visible, .rw-dlmenu button:hover, .rw-dlmenu button:focus-visible { background: rgba(255, 255, 255, 0.1); outline: none; }
 @keyframes rw-menu { from { opacity: 0; transform: scale(0.9) translateY(6px); } }
 
 /* ---------- capture: the off-screen copy of a page that becomes the downloaded image ---------- */

@@ -7,6 +7,7 @@ import { fromPublic, fromConnected } from './model.js';
 import { publicStory, connectedStory } from './screens.js';
 import { downloadCard, shareCard, renderShareCard, saveBlob, shareBlob } from './share.js';
 import { capturePage } from './capture.js';
+import { PUBLIC_PAGES } from './preview.js';
 import { initLogoHover } from './logo.js';
 import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
@@ -298,6 +299,9 @@ function play(model, shareModel = model, startId = null) {
       if (act === 'copy') {
         await navigator.clipboard.writeText(linkFor(model, id));
         item.textContent = 'Link copied';
+      } else if (act === 'preview') {
+        item.textContent = 'Fetching…';
+        item.textContent = await downloadPreview(model, id) ? 'Saved' : 'Not ready, try again';
       } else {
         item.textContent = 'Drawing…';
         const blob = id === 'share' ? await new Promise((r) => renderShareCard(shareModel).then((c) => c.toBlob(r, 'image/png')))
@@ -311,13 +315,19 @@ function play(model, shareModel = model, startId = null) {
 
   const sharePage = pagerEl.querySelector('[data-page="share"]');
   sharePage?.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-act]');
-    if (!b) return;
+    const hit = e.target.closest('[data-act]');
+    if (!hit) { const dl = sharePage.querySelector('.rw-dlmenu'); if (dl) dl.hidden = true; return; }
     e.stopPropagation();
-    const act = b.dataset.act;
+    const act = hit.dataset.act;
+    // A choice in the Download menu reports its progress on the Download button itself.
+    const b = act.startsWith('dl-') ? sharePage.querySelector('[data-act="download"]') : hit;
     const label = b.textContent;
     try {
-      if (act === 'download') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
+      const dlMenu = sharePage.querySelector('.rw-dlmenu');
+      if (act === 'download' && dlMenu) { const open = dlMenu.hidden; dlMenu.hidden = !open; b.setAttribute('aria-expanded', String(open)); return; }
+      if (dlMenu) { dlMenu.hidden = true; sharePage.querySelector('[data-act="download"]').setAttribute('aria-expanded', 'false'); }
+      if (act === 'download' || act === 'dl-page') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
+      if (act === 'dl-preview') { b.textContent = 'Fetching…'; b.textContent = await downloadPreview(model, 'share') ? 'Saved' : 'Not ready, try again'; }
       if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
       if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model, 'share')); b.textContent = 'Copied'; } // the summary's own link: its preview is the summary card
       if (act === 'replay') { pager.go(0); return; }
@@ -363,6 +373,20 @@ function linkFor(model, pageId) {
   return `${base}?u=${encodeURIComponent(model.user.login)}${page ? `&p=${encodeURIComponent(page)}` : ''}`;
 }
 
+// The link preview image of a page (the card a shared link unfurls with) exists for public stories where the
+// Worker runs: /og/<login>/<page>.png. It shows public data only.
+function hasPreview(model, pageId) {
+  return PATH_LINKS && model.mode === 'public' && PUBLIC_PAGES.includes(pageId);
+}
+async function downloadPreview(model, pageId) {
+  const login = model.user.login.toLowerCase();
+  const res = await fetch(`/og/${encodeURIComponent(login)}/${pageId}.png`);
+  // When the preview can't be drawn the Worker answers with the site's generic image: not worth saving.
+  if (!res.ok || !(res.headers.get('content-type') || '').includes('png')) return false;
+  saveBlob(await res.blob(), `git-rewind-${model.year}-${model.user.login}-${pageId}-preview.png`);
+  return true;
+}
+
 function addShareControls(sections, model) {
   const canShare = !!navigator.share;
   for (const s of sections) {
@@ -377,6 +401,7 @@ function addShareControls(sections, model) {
     ctl.innerHTML = `<span class="w26-next__label">Share</span><button class="w26-iconbtn" aria-label="Share this page" aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}</button>
       <div class="rw-menu" role="menu" hidden>
         <button role="menuitem" data-menu="download">Download this page</button>
+        ${hasPreview(model, s.dataset.page) ? '<button role="menuitem" data-menu="preview">Download link preview</button>' : ''}
         <button role="menuitem" data-menu="copy">${model.mode === 'public' ? 'Copy link to this page' : 'Copy link to the site'}</button>
         ${canShare ? '<button role="menuitem" data-menu="share">Share…</button>' : ''}
       </div>`;

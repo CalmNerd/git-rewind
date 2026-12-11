@@ -458,6 +458,8 @@ export function wild(m) {
 
 // ---------- the share page ----------
 export function sharePage(m) {
+  // Public stories on the Worker also have a link preview image: Download then offers both.
+  const previewMenu = m.mode === 'public' && document.querySelector('meta[name="rw-links"]')?.content === 'path';
   const langs = m.languages.slice(0, 3);
   const repos = m.topRepos.slice(0, 3);
   const big = m.totals.contributions ?? m.totals.contributionsEstimate;
@@ -468,7 +470,9 @@ export function sharePage(m) {
         <p class="w26-eyebrow rw-sharetitle"${R()}>This was my ${m.year} in code</p>
         <div class="rw-sharefit"${R('scale')}>${shareCardHTML(m, { langs, repos, big })}</div>
         <div class="rw-actions"${R('fade')}${D(500)}>
-          <button class="w26-pill" data-act="download">Download card</button>
+          ${previewMenu ? `<span class="rw-dlwrap"><button class="w26-pill" data-act="download" aria-haspopup="menu" aria-expanded="false">Download</button>
+            <span class="rw-dlmenu" role="menu" hidden><button role="menuitem" data-act="dl-page">This page</button><button role="menuitem" data-act="dl-preview">Link preview</button></span></span>`
+            : '<button class="w26-pill" data-act="download">Download card</button>'}
           <button class="w26-pill w26-pill--key" data-act="share">Share</button>
         </div>
         <div class="rw-actions rw-actions--sm"${R('fade')}${D(700)}>

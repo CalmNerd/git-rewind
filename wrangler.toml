@@ -31,3 +31,9 @@ database_id = "f3d7245b-4ad3-49dd-aae0-e808ff95a1e1"
 
 # Optional secret, for more GitHub API headroom when drawing previews (public data only):
 #   npx wrangler secret put GITHUB_TOKEN
+
+# Stored link preview images (worker/index.js: previewImage). Each person's preview is drawn once and kept here for
+# a few days, so crawlers get a stored file instead of waiting on a render. With no id, wrangler deploy creates the
+# namespace on the first deploy and fills in the id.
+[[kv_namespaces]]
+binding = "PREVIEWS"

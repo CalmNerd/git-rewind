@@ -8,6 +8,7 @@ import { publicStory, connectedStory } from './screens.js';
 import { downloadCard, shareCard, renderShareCard, saveBlob, shareBlob } from './share.js';
 import { capturePage } from './capture.js';
 import { PUBLIC_PAGES } from './preview.js';
+import { renderPreview } from './previewdl.js';
 import { initLogoHover } from './logo.js';
 import { createSoundtrack, unlockAudio, audioReady } from './sound.js';
 
@@ -303,8 +304,8 @@ function play(model, shareModel = model, startId = null) {
         await navigator.clipboard.writeText(linkFor(model, id));
         item.textContent = 'Link copied';
       } else if (act === 'preview') {
-        item.textContent = 'Fetching…';
-        item.textContent = await downloadPreview(model, id) ? 'Saved' : 'Not ready, try again';
+        item.textContent = 'Drawing…';
+        item.textContent = await downloadPreview(shareModel, id) ? 'Saved' : 'Try again';
       } else {
         item.textContent = 'Drawing…';
         const blob = id === 'share' ? await new Promise((r) => renderShareCard(shareModel).then((c) => c.toBlob(r, 'image/png')))
@@ -330,7 +331,7 @@ function play(model, shareModel = model, startId = null) {
       if (act === 'download' && dlMenu) { const open = dlMenu.hidden; dlMenu.hidden = !open; b.setAttribute('aria-expanded', String(open)); return; }
       if (dlMenu) { dlMenu.hidden = true; sharePage.querySelector('[data-act="download"]').setAttribute('aria-expanded', 'false'); }
       if (act === 'download' || act === 'dl-page') { b.textContent = 'Drawing…'; await downloadCard(shareModel); b.textContent = 'Saved'; }
-      if (act === 'dl-preview') { b.textContent = 'Fetching…'; b.textContent = await downloadPreview(model, 'share') ? 'Saved' : 'Not ready, try again'; }
+      if (act === 'dl-preview') { b.textContent = 'Drawing…'; b.textContent = await downloadPreview(shareModel, 'share') ? 'Saved' : 'Try again'; }
       if (act === 'share') { b.textContent = 'Drawing…'; const r = await shareCard(shareModel); b.textContent = r === 'downloaded' ? 'Saved' : r === 'shared' ? 'Shared' : label; }
       if (act === 'copy') { await navigator.clipboard.writeText(linkFor(model, 'share')); b.textContent = 'Copied'; } // the summary's own link: its preview is the summary card
       if (act === 'replay') { pager.go(0); return; }
@@ -376,17 +377,15 @@ function linkFor(model, pageId) {
   return `${base}?u=${encodeURIComponent(model.user.login)}${page ? `&p=${encodeURIComponent(page)}` : ''}`;
 }
 
-// The link preview image of a page (the card a shared link unfurls with) exists for public stories where the
-// Worker runs: /og/<login>/<page>.png. It shows public data only.
+// The link preview card of a page (the 1200 x 630 card its shared link unfurls with), drawn in the browser from
+// the same layout as the Worker's og:image. Always from the masked model, so private names never appear.
 function hasPreview(model, pageId) {
-  return PATH_LINKS && model.mode === 'public' && PUBLIC_PAGES.includes(pageId);
+  return PUBLIC_PAGES.includes(pageId);
 }
 async function downloadPreview(model, pageId) {
-  const login = model.user.login.toLowerCase();
-  const res = await fetch(`/og/${encodeURIComponent(login)}/${pageId}.png`);
-  // When the preview can't be drawn the Worker answers with the site's generic image: not worth saving.
-  if (!res.ok || !(res.headers.get('content-type') || '').includes('png')) return false;
-  saveBlob(await res.blob(), `git-rewind-${model.year}-${model.user.login}-${pageId}-preview.png`);
+  const blob = await renderPreview(model, pageId);
+  if (!blob) return false;
+  saveBlob(blob, `git-rewind-${model.year}-${model.user.login}-${pageId}-preview.png`);
   return true;
 }
 

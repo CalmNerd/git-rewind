@@ -335,3 +335,12 @@ body { color: var(--key); font-family: var(--font-body); -webkit-font-smoothing:
 .rw-graph { display: block; width: 100%; height: auto; }
 .rw-sharecard .w26-sharecard__stats { top: 337px; }
 .rw-sharecard__type { top: 394px; }
+
+/* "Download link preview": the 1200 x 630 card drawn off screen from src/ogcard.js. Satori sizes boxes with their
+   padding and draws Archivo from its expanded width, so the browser is told the same. */
+.rw-ogstage { position: fixed; left: -20000px; top: 0; width: 1200px; height: 630px; pointer-events: none; }
+.rw-ogstage * { box-sizing: border-box; }
+.rw-ogstage [style*="Archivo"] { font-stretch: 125%; }
+/* Satori paints in document order; a browser paints positioned boxes last. Positioning the content rows too
+   keeps them above the glows, as on the server. */
+.rw-ogstage > div > div:not([style*="absolute"]) { position: relative; }

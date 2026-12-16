@@ -308,7 +308,7 @@ function play(model, shareModel = model, startId = null) {
       } else {
         item.textContent = 'Drawing…';
         const blob = id === 'share' ? await new Promise((r) => renderShareCard(shareModel).then((c) => c.toBlob(r, 'image/png')))
-          : await capturePage(safePages.find((p) => p.id === id).html, { fitText });
+          : await capturePage(safePages.find((p) => p.id === id).html, { fitText, user: shareModel.user });
         if (act === 'download') { saveBlob(blob, name); item.textContent = 'Saved'; }
         else { const r = await shareBlob(blob, name, `My ${model.year} in code.`); item.textContent = r === 'shared' ? 'Shared' : r === 'downloaded' ? 'Saved' : label; }
       }

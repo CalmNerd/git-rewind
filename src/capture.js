@@ -1,9 +1,9 @@
 // Download any story page as an image. The page is rebuilt off screen from the masked model (so private names
 // never leave the browser, even when the person chose to see them), set to its final frame with no chrome,
-// given the logo-and-site-name footer, and rendered at 1005 x 2185 (2.5x the 402 x 874 frame).
+// given the person's photo and @username at the top and the logo-and-site-name footer, and rendered at 1005 x 2185 (2.5x the 402 x 874 frame).
 import { domToBlob } from '../assets/vendor/modern-screenshot/index.mjs';
 import { siteParts } from './config.js';
-import { fmt } from './util.js';
+import { fmt, sized } from './util.js';
 
 const SCALE = 2.5;
 
@@ -25,7 +25,7 @@ function waitImages(root) {
     : new Promise((r) => { img.addEventListener('load', r, { once: true }); img.addEventListener('error', r, { once: true }); setTimeout(r, 4000); }))));
 }
 
-export async function capturePage(html, { fitText } = {}) {
+export async function capturePage(html, { fitText, user } = {}) {
   const s = stage();
   s.innerHTML = html;
   const page = s.querySelector('.w26-story');
@@ -43,6 +43,20 @@ export async function capturePage(html, { fitText } = {}) {
   foot.lastChild.innerHTML = '<b></b><small></small>';
   foot.lastChild.firstChild.textContent = site; foot.lastChild.lastChild.textContent = domain;
   page.appendChild(foot);
+  // Whose year this is: the GitHub photo and @username, where the story's top bar sits on screen.
+  if (user?.login) {
+    const head = document.createElement('div');
+    head.className = 'rw-caphead';
+    if (user.avatar) {
+      const img = document.createElement('img');
+      img.crossOrigin = 'anonymous'; img.alt = ''; img.src = sized(user.avatar, 96);
+      head.appendChild(img);
+    }
+    const name = document.createElement('span');
+    name.textContent = `@${user.login}`;
+    head.appendChild(name);
+    page.appendChild(head);
+  }
   page.querySelectorAll('.w26-grain').forEach((g) => window.W26.Grain(g));
   if (fitText) fitText(page);
   await document.fonts.ready;

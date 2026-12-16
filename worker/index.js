@@ -151,16 +151,30 @@ async function image(request, env, ctx, origin, login, page) {
   return res || generic();
 }
 
-// Draws (or finds in the cache) one person's preview image for a page. A render already under way in this
-// isolate is shared, so the page's warm-up and the crawler's request draw it once. Returns null on failure.
+// Draws (or finds stored) one person's preview image for a page. Each image is drawn once and kept in KV
+// (PREVIEWS) for a few days, so link-preview crawlers almost always get a stored file: no drawing, no CPU spike,
+// nothing missed. The edge cache sits in front of KV. A render already under way in this isolate is shared,
+// so the page's warm-up and the crawler's request draw it once. Returns null on failure.
+const KEEP = 3 * DAY; // seconds a stored preview is served before it is drawn again with fresh data
 const drawing = new Map();
+const pngResponse = (png) => new Response(png, { headers: {
+  'content-type': 'image/png', 'content-length': String(png.byteLength),
+  'cache-control': `public, max-age=${DAY}, stale-while-revalidate=${7 * DAY}`,
+} });
 async function previewImage(request, env, origin, login, page) {
   if (!LOGIN.test(login) || !PUBLIC_PAGES.includes(page)) return null;
   const cache = caches.default;
-  const key = new Request(new URL(`/og/${login.toLowerCase()}/${page}.png`, origin));
+  const id = `/og/${login.toLowerCase()}/${page}.png`;
+  const key = new Request(new URL(id, origin));
   const hit = await cache.match(key);
   if (hit) return hit;
-  const id = key.url;
+  const kvKey = `og:${YEAR}:${login.toLowerCase()}:${page}`;
+  if (env.PREVIEWS) {
+    try {
+      const stored = await env.PREVIEWS.get(kvKey, 'arrayBuffer');
+      if (stored) { await cache.put(key, pngResponse(stored)); return pngResponse(stored); }
+    } catch (e) { console.error('kv read failed', e && e.stack || e); }
+  }
   if (!drawing.has(id)) {
     drawing.set(id, (async () => {
       try {
@@ -176,7 +190,11 @@ async function previewImage(request, env, origin, login, page) {
         });
         // The image is drawn as the body is read, so read it here, where a failure still falls back.
         const png = await res.arrayBuffer();
-        await cache.put(key, new Response(png, { headers: { 'content-type': 'image/png', 'cache-control': `public, max-age=${DAY}` } }));
+        await cache.put(key, pngResponse(png));
+        if (env.PREVIEWS) {
+          try { await env.PREVIEWS.put(kvKey, png, { expirationTtl: KEEP }); }
+          catch (e) { console.error('kv write failed', e && e.stack || e); }
+        }
         return png;
       } catch (e) {
         console.error('og draw failed', login, page, e && e.stack || e);
@@ -187,5 +205,5 @@ async function previewImage(request, env, origin, login, page) {
     })());
   }
   const png = await drawing.get(id);
-  return png && new Response(png, { headers: { 'content-type': 'image/png', 'content-length': String(png.byteLength), 'cache-control': `public, max-age=${DAY}` } });
+  return png && pngResponse(png);
 }

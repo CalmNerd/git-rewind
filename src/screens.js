@@ -458,8 +458,8 @@ export function wild(m) {
 
 // ---------- the share page ----------
 export function sharePage(m) {
-  // Public stories on the Worker also have a link preview image: Download then offers both.
-  const previewMenu = m.mode === 'public' && document.querySelector('meta[name="rw-links"]')?.content === 'path';
+  // Download offers both: the card itself, or its link preview (drawn in the browser, src/previewdl.js).
+  const previewMenu = true;
   const langs = m.languages.slice(0, 3);
   const repos = m.topRepos.slice(0, 3);
   const big = m.totals.contributions ?? m.totals.contributionsEstimate;

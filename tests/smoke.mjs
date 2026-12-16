@@ -90,7 +90,10 @@ async function newPage(opts = {}) {
   await page.waitForTimeout(600);
   ok(await page.evaluate(() => document.querySelector('#story').dataset.page) === 'share', 'arrow keys reach the share page');
   ok((await page.$$('#pager > section[data-page=share] .rw-sharectl')).length === 0 && (await page.$$('#pager .rw-sharectl')).length === r.pages.length - 1, 'every page but the summary card has the share corner');
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=download]')]);
+  // Download opens a menu: this page (the card) or its link preview.
+  await page.click('[data-act=download]');
+  ok(await page.isVisible('.rw-dlmenu [data-act=dl-preview]'), 'download offers the link preview too');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=dl-page]')]);
   ok(dl.suggestedFilename() === `git-rewind-2026-${demo.DEMO_LOGIN}.png`, `download is named ${dl.suggestedFilename()}`);
   const file = await dl.path();
   const { size } = await import('node:fs').then((fs) => fs.statSync(file));

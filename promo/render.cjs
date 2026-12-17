@@ -28,6 +28,7 @@ const vtime = fs.readFileSync(path.join(__dirname, 'vtime.js'), 'utf8');
     await page.screenshot({ path: path.join(dir, `f_${String(f).padStart(5, '0')}.jpg`), type: 'jpeg', quality: 94 });
     if (f % 120 === 0) console.log(`frame ${f}/${frames} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
   }
+  fs.writeFileSync(out.replace(/\.mp4$/, '') + '.cues.json', JSON.stringify(await page.evaluate(() => window.__cues || []), null, 1));
   await browser.close();
   const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(fps), '-i', path.join(dir, 'f_%05d.jpg'),
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: 'inherit' });

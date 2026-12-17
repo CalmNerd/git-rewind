@@ -66,7 +66,7 @@
   .field { width: 560px; height: 92px; border-radius: 46px; border: 2px solid rgba(255,255,255,.22); background: rgba(28,28,28,.6); display: flex; align-items: center; padding: 0 36px; box-sizing: border-box; font-size: 36px; color: #fff; }
   .field i { font-style: normal; color: rgba(255,255,255,.55); margin-right: 14px; }
   .field .caret { width: 3px; height: 42px; background: var(--key); margin-left: 3px; }
-  .pill { height: 92px; border-radius: 46px; background: #fff; color: #1c1c1c; display: flex; align-items: center; padding: 0 48px; font-size: 36px; font-weight: 700; }
+  .pill { will-change: transform; height: 92px; border-radius: 46px; background: #fff; color: #1c1c1c; display: flex; align-items: center; padding: 0 48px; font-size: 36px; font-weight: 700; }
   .url { margin-top: 54px; font-family: var(--font-display); font-stretch: 125%; font-weight: 700; font-size: 44px; color: #fff; letter-spacing: 0.01em; }
   .small { margin-top: 16px; font-size: 28px; color: rgba(255,255,255,.6); }
 </style>
@@ -124,7 +124,7 @@
     <div class="center">
       <div class="end-logo" id="lg6"><div class="mark" id="mark6"></div><div class="word disp">Git Rewind</div></div>
       <div class="end-h disp" id="h6">Your 2026, in code.</div>
-      <div class="form" id="f6"><div class="field"><i>@</i><span id="typed"></span><span class="caret" id="caret"></span></div><div class="pill">Rewind my 2026</div></div>
+      <div class="form" id="f6"><div class="field"><i>@</i><span id="typed"></span><span class="caret" id="caret"></span></div><div class="pill" id="pill6">Rewind my 2026</div></div>
       <div class="url" id="url6">gitrewind.mohitsingh.cloud</div>
       <div class="small" id="sm6">Free. No sign-in. Just your GitHub username.</div>
     </div>
@@ -171,6 +171,7 @@
     C: [[0, 12], [9.6, 13], [12.0, 14]],         // 2025 vs 2026, aura, share card
   };
   const last = { A: -9, B: -9, C: -9 };
+  window.__cues = [];   // what happened when, for the sound track (promo/sound.py)
   const pageOf = (f) => f.contentDocument.querySelectorAll('.w26-story.is-above').length;
   const press = (id) => {
     const w = phones[id].contentWindow; if (!w) return;
@@ -179,7 +180,7 @@
   const drive = (t) => {
     for (const id in plan) {
       let want = 0; for (const [at, pg] of plan[id]) if (t >= at) want = pg;
-      if (pageOf(phones[id]) < want && t - last[id] >= 0.6) { press(id); last[id] = t; }
+      if (pageOf(phones[id]) < want && t - last[id] >= 0.6) { press(id); last[id] = t; window.__cues.push({ t, kind: 'swipe', id }); }
     }
   };
   // wait for the three stories to be on screen
@@ -255,6 +256,8 @@
       const a = (d, sel) => { const p = outCubic(prog(t, 18.4 + d, 19.0 + d)); $(sel).style.opacity = p; $(sel).style.transform = `translateY(${(1 - p) * 34}px)`; };
       a(0, '#lg6'); a(0.15, '#h6'); a(0.4, '#f6'); a(1.9, '#url6'); a(2.1, '#sm6');
       const n = Math.floor(clamp((t - 19.5) / 0.11, 0, TYPE.length)); $('#typed').textContent = TYPE.slice(0, n);
+      const pr = prog(t, 20.45, 20.75), dip = Math.sin(Math.PI * pr);   // the button gets pressed
+      $('#pill6').style.transform = `scale(${1 - 0.07 * dip})`; $('#pill6').style.boxShadow = `0 0 ${60 * dip}px rgba(150,142,241,${0.8 * dip})`;
       $('#caret').style.opacity = (t < 19.5 || n === TYPE.length) ? (Math.floor(t * 2.2) % 2 ? 0.15 : 1) : 1;
     }
     requestAnimationFrame(frame);

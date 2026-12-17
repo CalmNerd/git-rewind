@@ -1,7 +1,8 @@
 # The intro's sound track: a generated music bed plus sound effects placed on the film's timeline.
-# Every sound is synthesised here (no samples), so the track is free to use anywhere.
+# Every sound is synthesised here, unless promo/audio/ holds a generated file of the same name (see eleven.py):
+# music.mp3 replaces the music bed, and logo/word/whoosh/... replace those effects.
 # usage: python3 promo/sound.py <cues.json from render.cjs> <out.wav>
-import json, sys
+import json, os, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfilt, fftconvolve
 from scipy.io import wavfile
@@ -14,6 +15,22 @@ N = int(SR * (TOTAL + 0.5))
 rng = np.random.default_rng(7)
 music = np.zeros((N, 2))
 sfx = np.zeros((N, 2))
+
+AUDIO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'audio')
+def load(name, stereo=False):
+    f = os.path.join(AUDIO, name + '.mp3')
+    if not os.path.exists(f): return None
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-f', 'f32le', '-ac', '2' if stereo else '1', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float)
+    return x.reshape(-1, 2) if stereo else x
+_cache = {}
+def S(name, synth):
+    # a generated file when there is one (normalised to the synth's peak), otherwise the synth
+    if name not in _cache: _cache[name] = load(name)
+    x = _cache[name]
+    if x is None: return synth
+    return x / (np.max(np.abs(x)) + 1e-9) * (np.max(np.abs(synth)) + 1e-9)
 
 def hz(m): return 440 * 2 ** ((m - 69) / 12)
 def tt(d): return np.arange(int(SR * d)) / SR
@@ -98,6 +115,10 @@ while t < 22.0:
     t += BEAT
 time = np.arange(N) / SR
 gain *= np.clip(time / 0.4, 0, 1) * np.clip((TOTAL - time) / 1.2, 0, 1) ** 1.5
+ext = load('music', stereo=True)
+if ext is not None:      # generated music: replaces the synth bed, keeps the fades
+    music = np.zeros((N, 2)); n = min(N, len(ext)); music[:n] = ext[:n] / (np.max(np.abs(ext)) + 1e-9) * 0.5
+    gain = np.clip(time / 0.4, 0, 1) * np.clip((TOTAL - time) / 1.2, 0, 1) ** 1.5
 music *= gain[:, None]
 
 # ---------- sound effects ----------
@@ -132,45 +153,47 @@ def impact():
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * env(len(n), 0.002, 0.6, 4) + 0.3 * lp(rng.standard_normal(len(n)), 2000) * env(len(n), 0.001, 0.25, 5)
 
 # logo: shimmer as the mark slides in, a soft whoosh as the wordmark opens
-for i, m in enumerate([74, 81, 86, 88]): put(sfx, bell(m, 1.8), 0.2 + i * 0.07, 0.10, -0.4 + i * 0.27)
-put(sfx, whoosh(0.8, 400, 6000), 0.35, 0.18)
+if load('logo') is not None: put(sfx, S('logo', bell(86, 1.8)), 0.2, 0.3)
+else:
+    for i, m in enumerate([74, 81, 86, 88]): put(sfx, bell(m, 1.8), 0.2 + i * 0.07, 0.10, -0.4 + i * 0.27)
+put(sfx, S('whoosh', whoosh(0.8, 400, 6000)), 0.35, 0.18)
 # into the headline
-put(sfx, whoosh(0.6, 2500, 300, rise=False), 2.55, 0.2)
-for k, at in enumerate([2.85, 3.0, 3.45, 3.57, 3.69, 4.35, 4.5, 4.65]): put(sfx, thump(), at + 0.04, 0.45, (k % 3 - 1) * 0.2)
+put(sfx, S('whoosh_down', whoosh(0.6, 2500, 300, rise=False)), 2.55, 0.2)
+for k, at in enumerate([2.85, 3.0, 3.45, 3.57, 3.69, 4.35, 4.5, 4.65]): put(sfx, S('word', thump()), at + 0.04, 0.45, (k % 3 - 1) * 0.2)
 # into the count
-put(sfx, whoosh(0.7, 300, 5000), 5.45, 0.22)
-put(sfx, impact(), 6.0, 0.45)
+put(sfx, S('whoosh', whoosh(0.7, 300, 5000)), 5.45, 0.22)
+put(sfx, S('impact', impact()), 6.0, 0.45)
 # count-up ticks: one per change of 12, rising in pitch, then a ding
 last = 0
 for i in range(int(6.15 * SR), int(7.6 * SR), int(SR / 240)):
     t = i / SR; p = min(1, (t - 6.15) / 1.45); v = round(970 * (1 - 2 ** (-10 * p)))
-    if v - last >= 12: put(sfx, tick(1800 + 1400 * v / 970), t, 0.16, 0); last = v
-put(sfx, bell(86, 1.5), 7.55, 0.2); put(sfx, bell(93, 1.5), 7.6, 0.1)
+    if v - last >= 12: put(sfx, S('tick', tick(1800 + 1400 * v / 970)), t, 0.16, 0); last = v
+put(sfx, S('ding', bell(86, 1.5)), 7.55, 0.2); put(sfx, bell(93, 1.5), 7.6, 0.1)
 for i in range(4): put(sfx, tick(1200 + 200 * i), 7.05 + i * 0.1, 0.15, -0.45 + 0.3 * i)
 # phones rise
-put(sfx, whoosh(0.9, 200, 3000), 8.05, 0.28)
+put(sfx, S('whoosh', whoosh(0.9, 200, 3000)), 8.05, 0.28)
 # page swipes, panned to the phone that moved (A left, B centre, C right)
 cues = json.load(open(sys.argv[1])) if len(sys.argv) > 1 else []
 PAN = {'A': -0.55, 'B': 0.0, 'C': 0.55}
 for c in cues:
     if c['kind'] == 'swipe' and c['t'] > 8.2:
-        put(sfx, whoosh(0.28, 1500, 7000), c['t'] - 0.04, 0.16, PAN[c['id']])
+        put(sfx, S('swipe', whoosh(0.28, 1500, 7000)), c['t'] - 0.04, 0.16, PAN[c['id']])
         put(sfx, tick(900), c['t'] + 0.02, 0.06, PAN[c['id']])
 # captions change
-for at in (10.9, 13.2): put(sfx, button(), at - 0.1, 0.12)
+for at in (10.9, 13.2): put(sfx, S('button', button()), at - 0.1, 0.12)
 # the stage clears for the personality card
-put(sfx, whoosh(0.9, 3000, 250, rise=False), 14.95, 0.25)
+put(sfx, S('whoosh_down', whoosh(0.9, 3000, 250, rise=False)), 14.95, 0.25)
 for i, m in enumerate([74, 77, 81]): put(sfx, bell(m, 1.4), 15.75 + i * 0.09, 0.08, 0.3)
 # into the end card: riser in the drum break, then the hit
-put(sfx, whoosh(1.3, 200, 9000), 17.0, 0.3)
-put(sfx, impact(), 18.25, 0.55)
+put(sfx, S('riser', whoosh(1.3, 200, 9000)), 17.0, 0.3)
+put(sfx, S('impact', impact()), 18.25, 0.55)
 for i, m in enumerate([62, 69, 74, 78]): put(sfx, bell(m + 12, 2.0), 18.3 + i * 0.05, 0.07, -0.3 + 0.2 * i)
 # typing @octocat, then the button press
-for k in range(1, 8): put(sfx, keyclick(), 19.5 + 0.11 * k - 0.005, 0.55, 0.05 * (k % 3 - 1))
-put(sfx, button(), 20.46, 0.5)
+for k in range(1, 8): put(sfx, S('key', keyclick()), 19.5 + 0.11 * k - 0.005, 0.55, 0.05 * (k % 3 - 1))
+put(sfx, S('button', button()), 20.46, 0.5)
 put(sfx, bell(81, 1.6), 20.5, 0.12)
 # URL lands
-put(sfx, whoosh(0.5, 800, 5000), 20.05, 0.12)
+put(sfx, S('whoosh', whoosh(0.5, 800, 5000)), 20.05, 0.12)
 
 # ---------- reverb, mix, master ----------
 ir_n = int(1.8 * SR); ir_t = np.arange(ir_n) / SR

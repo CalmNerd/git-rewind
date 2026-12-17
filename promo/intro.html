@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" data-theme="lilac">
+<head>
+<meta charset="utf-8">
+<title>Git Rewind 2026: launch intro</title>
+<!-- The launch film as a page. Open it at /promo/intro.html on the local server to watch it live;
+     promo/render.cjs shoots it frame by frame into an MP4. Every phone is the real app running the demo story. -->
+<link rel="stylesheet" href="../assets/w26/tokens.css">
+<link rel="stylesheet" href="../assets/w26/bundle.css">
+<script src="../assets/w26/bundle.js"></script>
+<script src="../src/fields.js"></script>
+<style>
+  html, body { margin: 0; background: #1c1c1c; overflow: hidden; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); color: #fff;
+    font-family: var(--font-body); transform-origin: 0 0; }
+  .scene { position: absolute; inset: 0; opacity: 0; will-change: opacity, transform; }
+  .art { position: absolute; left: -3%; top: -3%; width: 106%; height: 106%; filter: blur(14px); }
+  .disp { font-family: var(--font-display); font-stretch: 125%; font-size-adjust: cap-height 0.72; font-weight: 900; }
+  .center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .w26-grain { position: absolute; inset: 0; z-index: 50; pointer-events: none; }
+  .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(28,28,28,.92) 0%, rgba(28,28,28,.55) 55%, rgba(28,28,28,0) 100%); }
+
+  /* S1 logo */
+  .logo { display: flex; align-items: center; gap: 34px; }
+  .mark { width: 190px; height: 190px; position: relative; }
+  .mark svg { position: absolute; inset: -16.667%; width: 133.3%; height: 133.3%; }
+  .word { font-size: 120px; letter-spacing: 0.005em; color: #fff; white-space: nowrap; overflow: hidden; }
+  .edition { margin-top: 26px; font-family: var(--font-display); font-stretch: 125%; font-weight: 500; font-size: 38px; letter-spacing: 0.06em; color: var(--key); }
+
+  /* S2 headline */
+  .h { color: var(--key); font-size: 168px; line-height: 1.0; letter-spacing: -0.02em; }
+  .h .w { display: inline-block; }
+  .h .light { font-weight: 450; letter-spacing: 0; }
+
+  /* S3 count */
+  .count { font-size: 400px; line-height: 0.9; color: var(--key); letter-spacing: -0.03em; font-stretch: 90%; font-variant-numeric: tabular-nums; }
+  .count-l { font-size: 76px; color: var(--key); margin-top: 18px; }
+  .count-e { font-family: var(--font-display); font-stretch: 125%; font-weight: 500; font-size: 40px; letter-spacing: 0.04em; color: var(--key); margin-bottom: 26px; }
+  .stats { display: flex; gap: 90px; margin-top: 54px; }
+  .stat { text-align: center; }
+  .stat b { display: block; font-family: var(--font-display); font-stretch: 125%; font-weight: 900; font-size: 62px; color: #fff; }
+  .stat span { font-size: 28px; color: var(--key); }
+
+  /* S4 phones */
+  .phone { position: absolute; left: 0; top: 0; width: 426px; height: 898px; border-radius: 64px; background: #0c0c0c;
+    box-shadow: 0 0 0 2px #333, 0 40px 120px rgba(0,0,0,.65); will-change: transform; }
+  .phone .screen { position: absolute; left: 12px; top: 12px; width: 402px; height: 874px; border-radius: 52px; overflow: hidden; background: #1c1c1c; }
+  .phone iframe { border: 0; width: 402px; height: 874px; display: block; }
+  .phone::after { content: ''; position: absolute; left: 50%; top: 26px; width: 118px; height: 34px; margin-left: -59px; border-radius: 20px; background: #050505; }
+  .cap { position: absolute; left: 0; right: 0; top: 54px; text-align: center; font-size: 64px; color: #fff; }
+  .cap span { position: absolute; left: 0; right: 0; }
+  .glow { position: absolute; inset: 0; background: radial-gradient(ellipse 50% 40% at 50% 62%, rgba(150,142,241,.28), rgba(28,28,28,0) 70%); }
+
+  /* S5 personality */
+  .side { position: absolute; left: 190px; top: 0; bottom: 0; width: 760px; display: flex; flex-direction: column; justify-content: center; }
+  .side .e { font-family: var(--font-display); font-stretch: 125%; font-weight: 500; font-size: 36px; letter-spacing: 0.05em; color: #eb7d81; margin-bottom: 26px; }
+  .side .t { font-size: 104px; line-height: 1.02; letter-spacing: -0.02em; color: #fff; }
+  .side .b { font-size: 34px; line-height: 1.4; color: rgba(255,255,255,.75); margin-top: 34px; max-width: 640px; }
+
+  /* S6 end card */
+  .end-logo { display: flex; align-items: center; gap: 22px; }
+  .end-logo .mark { width: 96px; height: 96px; }
+  .end-logo .word { font-size: 64px; }
+  .end-h { font-size: 132px; color: var(--key); line-height: 1.02; letter-spacing: -0.02em; margin-top: 46px; }
+  .form { display: flex; gap: 20px; margin-top: 56px; }
+  .field { width: 560px; height: 92px; border-radius: 46px; border: 2px solid rgba(255,255,255,.22); background: rgba(28,28,28,.6); display: flex; align-items: center; padding: 0 36px; box-sizing: border-box; font-size: 36px; color: #fff; }
+  .field i { font-style: normal; color: rgba(255,255,255,.55); margin-right: 14px; }
+  .field .caret { width: 3px; height: 42px; background: var(--key); margin-left: 3px; }
+  .pill { height: 92px; border-radius: 46px; background: #fff; color: #1c1c1c; display: flex; align-items: center; padding: 0 48px; font-size: 36px; font-weight: 700; }
+  .url { margin-top: 54px; font-family: var(--font-display); font-stretch: 125%; font-weight: 700; font-size: 44px; color: #fff; letter-spacing: 0.01em; }
+  .small { margin-top: 16px; font-size: 28px; color: rgba(255,255,255,.6); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- S1: the mark -->
+  <section class="scene" id="s1" data-theme="lilac">
+    <canvas class="art" id="art1"></canvas><div class="vignette"></div>
+    <div class="center">
+      <div class="logo"><div class="mark" id="mark1"></div><div class="word disp" id="word1"><span>Git Rewind</span></div></div>
+      <div class="edition" id="ed1">2026 edition</div>
+    </div>
+  </section>
+  <!-- S2: the line -->
+  <section class="scene" id="s2" data-theme="lilac">
+    <canvas class="art" id="art2"></canvas><div class="vignette"></div>
+    <div class="center"><div class="h disp" id="h2">
+      <div><span class="w">Your</span> <span class="w">code</span></div>
+      <div><span class="w">had</span> <span class="w">a</span> <span class="w">year.</span></div>
+      <div class="light"><span class="w">Let’s</span> <span class="w">rewind</span> <span class="w">it.</span></div>
+    </div></div>
+  </section>
+  <!-- S3: the number -->
+  <section class="scene" id="s3" data-theme="lime">
+    <canvas class="art" id="art3"></canvas><div class="vignette"></div>
+    <div class="center">
+      <div class="count-e" id="ce3">Locked in</div>
+      <div class="count disp" id="n3">0</div>
+      <div class="count-l disp" id="l3">contributions</div>
+      <div class="stats" id="st3">
+        <div class="stat"><b>698</b><span>commits</span></div>
+        <div class="stat"><b>84</b><span>pull requests</span></div>
+        <div class="stat"><b>160</b><span>reviews</span></div>
+        <div class="stat"><b>19 days</b><span>longest streak</span></div>
+      </div>
+    </div>
+  </section>
+  <!-- S4 + S5: the real story -->
+  <section class="scene" id="s4">
+    <div class="glow"></div>
+    <div class="cap disp" id="cap4"><span>One beat per screen.</span><span>Every number from GitHub.</span><span>Your whole year, one screen at a time.</span></div>
+    <div class="side" id="side5" data-theme="coral">
+      <div class="e">Your developer personality</div>
+      <div class="t disp">Find out what kind of dev you were.</div>
+      <div class="b">Then share the card. Private repo names never leave your browser.</div>
+    </div>
+    <div class="phone" id="pA"><div class="screen"><iframe id="fA" src="../?demo=connected"></iframe></div></div>
+    <div class="phone" id="pB"><div class="screen"><iframe id="fB" src="../?demo=connected"></iframe></div></div>
+    <div class="phone" id="pC"><div class="screen"><iframe id="fC" src="../?demo=connected"></iframe></div></div>
+  </section>
+  <!-- S6: the ask -->
+  <section class="scene" id="s6" data-theme="lilac">
+    <canvas class="art" id="art6"></canvas><div class="vignette"></div>
+    <div class="center">
+      <div class="end-logo" id="lg6"><div class="mark" id="mark6"></div><div class="word disp">Git Rewind</div></div>
+      <div class="end-h disp" id="h6">Your 2026, in code.</div>
+      <div class="form" id="f6"><div class="field"><i>@</i><span id="typed"></span><span class="caret" id="caret"></span></div><div class="pill">Rewind my 2026</div></div>
+      <div class="url" id="url6">gitrewind.mohitsingh.cloud</div>
+      <div class="small" id="sm6">Free. No sign-in. Just your GitHub username.</div>
+    </div>
+  </section>
+  <i class="w26-grain"></i>
+</div>
+<script>
+(async () => {
+  const TOTAL = 23;
+  const $ = (s) => document.querySelector(s);
+  const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+  const lerp = (a, b, f) => a + (b - a) * f;
+  const prog = (t, a, b) => clamp((t - a) / (b - a));
+  const outExpo = (x) => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
+  const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+  const inOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+  const outBack = (x) => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+
+  // Fit the 1920 x 1080 stage to the window when watched live.
+  const fit = () => { const s = Math.min(innerWidth / 1920, innerHeight / 1080); $('#stage').style.transform = `scale(${s})`; };
+  fit(); addEventListener('resize', fit);
+
+  W26.FieldArt($('#art1'), { kind: 'arcs', res: 140 });
+  W26.FieldArt($('#art2'), { kind: 'arcs', res: 140, time: 2 });
+  W26.FieldArt($('#art3'), { kind: 'rings', res: 140 });
+  W26.FieldArt($('#art6'), { kind: 'arcs', res: 140, time: 5 });
+  W26.Grain($('.w26-grain'));
+
+  // The animated mark, inlined so its SMIL clock can be set from the film's clock.
+  const svgText = await (await fetch('../assets/mark.svg')).text();
+  const marks = ['#mark1', '#mark6'].map((sel, i) => {
+    const el = $(sel); el.innerHTML = svgText.replace(/crg-/g, `crg${i}-`);
+    const svg = el.querySelector('svg'); svg.pauseAnimations(); svg.setCurrentTime(0); return svg;
+  });
+
+  await document.fonts.ready;
+
+  // Phones: which story page each shows when. Presses before 8 s happen off screen to reach the first page.
+  const phones = { A: $('#fA'), B: $('#fB'), C: $('#fC') };
+  // Target story page per phone over time (0 = opening ... 14 = share card in the connected demo); a phone presses ArrowRight (at most every 0.6 s) until it is there.
+  const plan = {
+    A: [[0, 7], [11.0, 8], [13.1, 9]],               // plot twist, coding hours, personality card
+    B: [[0, 0], [8.3, 1], [10.5, 2], [12.6, 3]], // opening, contributions, DNA, main repo
+    C: [[0, 12], [9.6, 13], [12.0, 14]],         // 2025 vs 2026, aura, share card
+  };
+  const last = { A: -9, B: -9, C: -9 };
+  const pageOf = (f) => f.contentDocument.querySelectorAll('.w26-story.is-above').length;
+  const press = (id) => {
+    const w = phones[id].contentWindow; if (!w) return;
+    w.document.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+  };
+  const drive = (t) => {
+    for (const id in plan) {
+      let want = 0; for (const [at, pg] of plan[id]) if (t >= at) want = pg;
+      if (pageOf(phones[id]) < want && t - last[id] >= 0.6) { press(id); last[id] = t; }
+    }
+  };
+  // wait for the three stories to be on screen
+  const ready = () => Object.values(phones).every((f) => { try { return f.contentDocument.body.dataset.view === 'story'; } catch (e) { return false; } });
+  await new Promise((r) => { const k = () => ready() ? r() : setTimeout(k, 100); k(); });
+
+  // The film clock starts when the renderer says so (after the stories settle), or at once when watched live.
+  let start = Infinity;
+  window.__total = TOTAL;
+  window.__ready = true;
+  window.__restart = () => { start = performance.now(); };
+  if (!window.__vt) setTimeout(window.__restart, 600);
+
+  const show = (sel, o, tr = '') => { const e = $(sel); e.style.opacity = o; e.style.transform = tr; e.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+  const words2 = [...document.querySelectorAll('#h2 .w')];
+  const caps = [...document.querySelectorAll('#cap4 span')];
+  const TYPE = 'octocat';
+
+  function frame() {
+    const t = Math.max(0, (performance.now() - start) / 1000);
+    if (start !== Infinity) drive(t);
+
+    // S1 0 - 3.0
+    {
+      const fin = prog(t, 0, 0.9), fout = prog(t, 2.6, 3.1);
+      show('#s1', fin * (1 - fout), `scale(${lerp(1, 1.08, inOut(fout))})`);
+      marks[0].setCurrentTime(clamp(t - 0.15, 0, 2.2));
+      const w = outExpo(prog(t, 0.55, 1.5));
+      const word = $('#word1'); word.style.maxWidth = `${w * 900}px`; word.style.opacity = w;
+      const e = outCubic(prog(t, 1.2, 1.9)); $('#ed1').style.opacity = e; $('#ed1').style.transform = `translateY(${(1 - e) * 24}px)`;
+    }
+    // S2 2.7 - 6.2
+    {
+      const fin = prog(t, 2.7, 3.1), fout = prog(t, 5.8, 6.3);
+      show('#s2', fin * (1 - fout), `translateY(${-inOut(fout) * 120}px)`);
+      const at = [2.85, 3.0, 3.45, 3.57, 3.69, 4.35, 4.5, 4.65];
+      words2.forEach((w, i) => { const p = prog(t, at[i], at[i] + 0.45); w.style.opacity = clamp(p * 3); w.style.transform = `translateY(${(1 - outBack(p)) * 60}px) scale(${lerp(1.18, 1, outExpo(p))})`; });
+    }
+    // S3 6.0 - 8.6
+    {
+      const fin = prog(t, 6.0, 6.4), fout = prog(t, 8.2, 8.7);
+      show('#s3', fin * (1 - fout), `scale(${lerp(1.12, 1, outExpo(prog(t, 6.0, 6.9))) * lerp(1, 0.9, inOut(fout))})`);
+      const c = outExpo(prog(t, 6.15, 7.6)); $('#n3').textContent = Math.round(970 * c);
+      const e = outCubic(prog(t, 6.1, 6.6)); $('#ce3').style.opacity = e;
+      const l = outCubic(prog(t, 6.4, 6.9)); $('#l3').style.opacity = l; $('#l3').style.transform = `translateY(${(1 - l) * 30}px)`;
+      [...$('#st3').children].forEach((s, i) => { const p = outCubic(prog(t, 7.0 + i * 0.1, 7.5 + i * 0.1)); s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * 30}px)`; });
+    }
+    // S4 8.3 - 18.4 (phones), S5 15.4 - 18.4 (one phone, side text)
+    {
+      const fin = prog(t, 8.3, 8.7), fout = prog(t, 17.9, 18.4);
+      show('#s4', fin * (1 - fout), `scale(${lerp(1, 1.06, inOut(fout))})`);
+      const enter = (d) => outExpo(prog(t, 8.3 + d, 9.5 + d));
+      const leave = inOut(prog(t, 15.0, 16.0));        // B and C drop away, A takes the stage
+      const focus = inOut(prog(t, 15.2, 16.4));
+      const cy = 1080 / 2 - 449 + 60;
+      const place = (id, x, y, s, r, o) => { const e = $('#p' + id); e.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})`; e.style.opacity = o; };
+      const drift = Math.sin(t * 0.6) * 6;
+      // B centre, A left, C right
+      place('B', 747, cy + (1 - enter(0)) * 900 + leave * 1100, 0.9, 0, 1);
+      const aX = lerp(747 - 520, 1920 - 426 - 260, focus), aY = lerp(cy + 50 + drift, 1080 / 2 - 449, focus);
+      place('A', aX, aY + (1 - enter(0.12)) * 900, lerp(0.82, 1.0, focus), lerp(-5, 0, focus), 1);
+      place('C', 747 + 520, cy + 50 - drift + (1 - enter(0.24)) * 900 + leave * 1100, 0.82, 5, 1);
+      // captions swap at 10.9 and 13.2, gone at 15
+      const ct = [[8.6, 10.9], [10.9, 13.2], [13.2, 15.0]];
+      caps.forEach((c, i) => { const a = outCubic(prog(t, ct[i][0], ct[i][0] + 0.5)), b = inOut(prog(t, ct[i][1] - 0.3, ct[i][1] + 0.1)); c.style.opacity = a * (1 - b); c.style.transform = `translateY(${(1 - a) * 30 - b * 30}px)`; });
+      const sp = outCubic(prog(t, 15.7, 16.5)); $('#side5').style.opacity = sp; $('#side5').style.transform = `translateX(${(1 - sp) * -60}px)`;
+    }
+    // S6 18.2 - 23
+    {
+      const fin = prog(t, 18.2, 18.7), fout = prog(t, 22.4, 23.0);
+      show('#s6', fin * (1 - fout));
+      marks[1].setCurrentTime(clamp(t - 18.3, 0, 2.2));
+      const a = (d, sel) => { const p = outCubic(prog(t, 18.4 + d, 19.0 + d)); $(sel).style.opacity = p; $(sel).style.transform = `translateY(${(1 - p) * 34}px)`; };
+      a(0, '#lg6'); a(0.15, '#h6'); a(0.4, '#f6'); a(1.9, '#url6'); a(2.1, '#sm6');
+      const n = Math.floor(clamp((t - 19.5) / 0.11, 0, TYPE.length)); $('#typed').textContent = TYPE.slice(0, n);
+      $('#caret').style.opacity = (t < 19.5 || n === TYPE.length) ? (Math.floor(t * 2.2) % 2 ? 0.15 : 1) : 1;
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>

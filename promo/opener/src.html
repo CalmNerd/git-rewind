@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<!-- Made with the Bang Motion skill by Bang Tutorial (https://youtube.com/bangtutorial) - MIT -->
+<head>
+<meta charset="utf-8">
+<title>Git Rewind — opener</title>
+<!--
+  STYLE BRIEF
+  Product + feel      : Git Rewind, a year of GitHub told as a story — playful, nostalgic, proud
+  Concept             : candidates 8 (living number) / 12 (logo as stage) / 1 (one continuous shot) -> 1:
+                        one continuous shot over a giant contribution graph; the year fills in backwards
+                        (Dec -> Jan) behind the logo, which is the playhead.
+  Structure print     : one-shot · 6 beats · logo playhead / 970 / hour bars / September cell / hero card / logo fold
+                        · opens on one lime cell · closes with the year folding into the logo
+  Palette             : purple #5138c7 + #a59ef6 (logo left triangle), lime #d4f98a + mint #abfaf2 (logo cat triangle),
+                        ink #1d1440 (derived: logo stroke #362286 darkened for text), paper #efedfb (derived: lavender tint of #a59ef6)
+  Type                : Archivo (brand display) wide for words, condensed for numbers; Figtree (brand body) for labels
+  Emphasis            : no word highlight; emphasis by size and stretch (wide words vs condensed numbers)
+  Background          : light lavender paper -> one purple field segment (triggered by diving into a cell) -> back
+  Signature motion    : the rewind step: everything arrives from the right in two quick steps with a lime echo (◀◀)
+  Background motion   : living grain + drifting brand blobs; in the purple field, two outlined rewind triangles turn slowly
+  Surface             : paper gradient + blobs + grain; purple field = duotone + glow + grain
+  Render family       : flat cells with soft depth (rounded squares, gentle shadow)
+  Transitions         : camera rides the playhead; pull-back reveal; dive into a cell -> purple; field shrinks back into the cell
+  Special moment      : the dive into September 9, and the whole year folding into the logo
+-->
+<style>
+@font-face{font-family:Archivo;font-style:normal;font-weight:400 900;font-stretch:62% 125%;font-display:block;src:url(__ARCHIVO__) format('woff2')}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400 800;font-display:block;src:url(__FIGTREE__) format('woff2')}
+:root{--p:#5138c7;--p2:#a59ef6;--p3:#362286;--lime:#d4f98a;--mint:#abfaf2;--ink:#1d1440;--paper:#efedfb}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;background:#0d0a1c;overflow:hidden}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);overflow:hidden;
+  background:linear-gradient(160deg,#f6f4fe 0%,var(--paper) 45%,#e4defa 100%);font-family:Figtree,system-ui,sans-serif;color:var(--ink)}
+.blob{position:absolute;border-radius:50%;pointer-events:none}
+#b1{width:1200px;height:1200px;left:-300px;top:-500px;background:radial-gradient(circle,rgba(212,249,138,.55),rgba(212,249,138,0) 65%)}
+#b2{width:1300px;height:1300px;left:1000px;top:300px;background:radial-gradient(circle,rgba(165,158,246,.45),rgba(165,158,246,0) 65%)}
+#b3{width:900px;height:900px;left:500px;top:600px;background:radial-gradient(circle,rgba(171,250,242,.5),rgba(171,250,242,0) 65%)}
+#world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.cell{position:absolute;width:64px;height:64px;border-radius:14px;background:#ddd8f6;will-change:transform}
+.mo{position:absolute;top:-92px;opacity:calc(var(--mo,1)*.5)!important;font:600 44px Figtree;color:var(--p);opacity:.5;white-space:nowrap}
+.bar{position:absolute;width:64px;height:64px;border-radius:14px;background:var(--p2)}
+.hl{position:absolute;white-space:nowrap;font-size:36px;font-weight:600;color:var(--p);opacity:.55;top:0}
+#play{position:absolute;width:300px;height:300px;margin:-150px 0 0 -150px;filter:drop-shadow(0 18px 30px rgba(54,34,134,.28))}
+#play img,#logo img{width:100%;height:100%;display:block}
+
+#field{position:absolute;inset:0;visibility:hidden;overflow:hidden;
+  background:radial-gradient(60% 70% at 72% 50%,#6a52e0 0%,rgba(106,82,224,0) 70%),linear-gradient(150deg,#5a41d4 0%,var(--p) 40%,var(--p3) 100%)}
+.tri{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px 0 0 -750px;opacity:.16}
+.tri path{fill:none;stroke:#d9d4ff;stroke-width:5}
+#card3d{position:absolute;left:1080px;top:150px;width:560px;height:780px;perspective:1800px}
+#card{position:absolute;inset:0;border-radius:34px;overflow:hidden;transform-style:preserve-3d;
+  background:linear-gradient(170deg,#efd38a 0%,#b9c7e0 22%,#8f86e8 45%,#4b33b8 78%,#5b46cf 100%);
+  box-shadow:0 40px 90px rgba(20,8,70,.55),inset 0 0 0 2px rgba(255,255,255,.35)}
+#card .av{position:absolute;left:44px;top:44px;width:380px;height:380px;border-radius:50%;
+  background:radial-gradient(circle at 40% 30%,#8ea1f3,#4b5fd6 60%,#3a3a8a);box-shadow:0 0 0 10px rgba(255,255,255,.55),0 0 0 12px rgba(80,80,120,.4)}
+#card .av:before{content:"";position:absolute;left:125px;top:80px;width:130px;height:130px;border-radius:50%;background:#262a40}
+#card .av:after{content:"";position:absolute;left:70px;top:235px;width:240px;height:200px;border-radius:120px 120px 0 0;background:#262a40}
+#card .strip{position:absolute;right:0;top:0;bottom:0;width:104px;background:linear-gradient(180deg,rgba(220,240,230,.85),rgba(170,160,230,.75));}
+#card .strip b{position:absolute;left:50%;top:40px;transform:translateX(-50%);writing-mode:vertical-rl;font:900 52px Archivo;font-stretch:72%;color:#141022;letter-spacing:.01em}
+#card .strip i{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);writing-mode:vertical-rl;font:800 24px Archivo;font-style:normal;letter-spacing:.12em;color:#141022;opacity:.8}
+#card .nm{position:absolute;left:40px;top:470px;font:800 76px Archivo;font-stretch:66%;color:#f1eeff;letter-spacing:-.01em;white-space:nowrap}
+#card .ln{position:absolute;left:40px;right:140px;top:590px;height:2px;background:rgba(255,255,255,.6)}
+#card .st{position:absolute;top:615px;font:800 24px Archivo;font-stretch:110%;color:#e7e3ff;letter-spacing:.06em}
+#card .st em{display:block;font-style:normal;font:800 64px Archivo;font-stretch:70%;letter-spacing:0;margin-top:4px;color:#fff}
+#card .sheen{position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);transform:translateX(-120%)}
+.spark{position:absolute;width:110px;height:110px}
+#hud{position:absolute;inset:0;pointer-events:none}
+.t{position:absolute;white-space:nowrap;visibility:hidden}
+.wide{font-family:Archivo;font-stretch:118%;font-weight:800;letter-spacing:-.02em;line-height:.95}
+.cond{font-family:Archivo;font-stretch:62%;font-weight:900;letter-spacing:-.02em;line-height:.85;font-variant-numeric:tabular-nums}
+.lab{font-family:Figtree;font-weight:600}
+.echo{color:var(--lime)!important;opacity:0}
+#logo{position:absolute;left:960px;top:440px;width:420px;height:420px;margin:-210px 0 0 -210px;visibility:hidden;filter:drop-shadow(0 26px 40px rgba(54,34,134,.3))}
+#grain{position:absolute;left:-200px;top:-200px;width:2320px;height:1480px;pointer-events:none;opacity:.16;mix-blend-mode:multiply}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#ui{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);display:none;gap:12px;align-items:center;
+  padding:10px 16px;border-radius:14px;background:rgba(14,12,30,.9);color:#ccc;font:13px system-ui;z-index:9}
+#ui.on{display:flex}#ui input{width:420px}#ui span{font-variant-numeric:tabular-nums;min-width:5ch}
+</style>
+</head>
+<body>
+<div id="stage">
+  <i class="blob" id="b1"></i><i class="blob" id="b2"></i><i class="blob" id="b3"></i>
+  <div id="world"><div id="cells"></div><div id="bars"></div><div id="play"><img src="__LOGO__" alt=""></div></div>
+  <div id="field">
+    <svg class="tri" id="tri1" viewBox="0 0 100 100"><path d="M12 50 L58 20 L58 80 Z"/><path d="M44 50 L90 20 L90 80 Z"/></svg>
+    <svg class="tri" id="tri2" viewBox="0 0 100 100" style="width:2600px;height:2600px;margin:-1300px 0 0 -1300px;opacity:.08"><path d="M12 50 L58 20 L58 80 Z"/><path d="M44 50 L90 20 L90 80 Z"/></svg>
+    <div id="card3d"><div id="card">
+      <div class="av"></div>
+      <div class="strip"><b>● 2026 REWIND</b><i>DEV TYPE</i></div>
+      <div class="nm">Open Source Hero</div>
+      <div class="ln"></div>
+      <div class="st" style="left:40px">EXT. PRS<em>22</em></div>
+      <div class="st" style="left:230px">STARS<em>3,150</em></div>
+      <div class="sheen"></div>
+    </div>
+    <svg class="spark" id="sp1" viewBox="-1 -1 2 2" style="left:1010px;top:520px"><path d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1Z" fill="#d4f98a"/></svg>
+    <svg class="spark" id="sp2" viewBox="-1 -1 2 2" style="left:1590px;top:780px;width:80px;height:80px"><path d="M0 -1Q.1 -.1 1 0Q.1 .1 0 1Q-.1 .1 -1 0Q-.1 -.1 0 -1Z" fill="#abfaf2"/></svg>
+    </div>
+  </div>
+  <div id="hud">
+    <div class="t wide" id="t1" style="left:150px;top:110px;font-size:124px">Your code had a year</div>
+    <div class="t wide" id="t2" style="right:150px;bottom:86px;font-size:116px;font-stretch:96%">Let’s rewind it</div>
+    <div class="t cond" id="t3" style="left:0;right:0;top:250px;text-align:center;font-size:470px;color:var(--p)">970</div>
+    <div class="t lab" id="t3b" style="left:0;right:0;top:700px;text-align:center;font-size:58px">contributions this year</div>
+    <div class="t cond" id="t4" style="left:150px;top:150px;font-size:330px;color:var(--ink)">11 PM</div>
+    <div class="t lab" id="t4b" style="left:160px;top:460px;font-size:56px">your peak coding hour</div>
+    <div class="t wide" id="t5" style="left:150px;top:110px;font-size:170px;font-stretch:125%;font-weight:900">September</div>
+    <div class="t lab" id="t5b" style="left:160px;top:290px;font-size:64px">what happened to you?</div>
+    <div class="t wide" id="t6" style="left:150px;top:380px;font-size:120px;color:#fff;font-stretch:100%">You have<br>a type</div>
+    <div id="logo"><img src="__LOGO__" alt=""></div>
+    <div class="t wide" id="t7" style="left:0;right:0;top:690px;text-align:center;font-size:132px;font-weight:900;font-stretch:125%">Git Rewind</div>
+    <div class="t lab" id="t8" style="left:0;right:0;top:860px;text-align:center;font-size:44px;color:var(--p)">gitrewind.mohitsingh.cloud</div>
+  </div>
+  <canvas id="grain" width="580" height="370"></canvas>
+  <div id="flash"></div>
+</div>
+<div id="ui"><button id="bp">Pause</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="clock">0.00</span></div>
+<script>__GSAP__</script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const Q=new URLSearchParams(location.search);
+const DURATION=30;
+const P=76, COLS=53, ROWS=7, GW=COLS*P-12, GH=ROWS*P-12;
+const S={camX:0,camY:0,camZ:1,camR:0,head:54,headOn:0,playX:0,playY:260,playS:0,playSX:1,
+  gridO:1,fold:0,bars:0,barsO:0,moO:0,peak:0,sep:0,dive:0,triR:0};
+
+/* ---------- deterministic data ---------- */
+const fr=x=>x-Math.floor(x);
+const hash=(a,b)=>fr(Math.sin(a*12.9898+b*78.233+3.1)*43758.5453);
+const PURPLES=['#ddd8f6','#c9c2fa','#a59ef6','#7a66e6','#5138c7'];
+const cells=[], cellsEl=$('#cells');
+for(let c=0;c<COLS;c++)for(let r=0;r<ROWS;r++){
+  let v=hash(c,r); if(r===0||r===6)v*=.6; if(c>=35&&c<=39)v=.55+v*.45;
+  let lv=v<.18?0:v<.42?1:v<.66?2:v<.86?3:4;
+  const sepDay=(c>=35&&c<=39);
+  const el=document.createElement('div');el.className='cell';
+  const x=c*P,y=r*P;el.style.left=x+'px';el.style.top=y+'px';cellsEl.appendChild(el);
+  cells.push({el,c,r,x,y,lv,sepDay,big:(c===36&&r===3)});
+}
+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'].forEach((m,i)=>{
+  const d=document.createElement('div');d.className='mo';d.textContent=m;
+  d.style.left=Math.floor(i*30.4/7)*P+'px';cellsEl.appendChild(d);});
+/* hour bars (world space, below the grid) */
+const HOURS=[3,2,1,1,0,0,0,1,2,3,4,4,3,4,4,3,4,5,4,4,5,6,6,8];
+const BX=2008-12*P, BY=1500; const barCells=[];
+const barsEl=$('#bars');
+HOURS.forEach((h,i)=>{for(let k=0;k<h;k++){const b=document.createElement('div');b.className='bar';
+  b.style.left=BX+i*P+'px';b.style.top=BY-(k+1)*P+'px';if(i===23)b.style.background='var(--lime)';
+  else if(i>=21)b.style.background='var(--p)';barsEl.appendChild(b);barCells.push({el:b,i,k});}});
+[['12 AM',0],['6 AM',6],['12 PM',12],['6 PM',18],['11 PM',23]].forEach(([s,i])=>{const d=document.createElement('div');
+  d.className='hl';d.textContent=s;d.style.left=BX+i*P+'px';d.style.top=BY+20+'px';barsEl.appendChild(d);});
+
+/* ---------- grain (seeded, drawn once) ---------- */
+{const g=$('#grain').getContext('2d'),im=g.createImageData(580,370);let s=7;
+ const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+ for(let i=0;i<im.data.length;i+=4){const v=120+rnd()*135;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255;}
+ g.putImageData(im,0,0);$('#grain').style.width='2320px';$('#grain').style.height='1480px';$('#grain').style.imageRendering='pixelated';}
+
+/* ---------- render: everything is a function of t ---------- */
+const world=$('#world'),play=$('#play');
+const hex=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];};
+const mixA=(a,b,k)=>a.map((v,i)=>v*(1-k)+b[i]*k);
+const css=a=>`rgb(${a.map(Math.round).join(',')})`;
+const PA=PURPLES.map(hex),LIME=hex('#d4f98a'),DEEP=hex('#5138c7');
+function render(t){
+  // camera breathes on top of its tweened state
+  const z=S.camZ*(1+.012*Math.sin(t*.7)), bx=Math.sin(t*.43)*6, by=Math.cos(t*.37)*5;
+  world.style.transform=`translate(${960+bx}px,${540+by}px) rotate(${S.camR}deg) scale(${z}) translate(${-S.camX}px,${-S.camY}px)`;
+  const gc=GW/2, gm=GH/2;
+  for(const k of cells){
+    const d=k.c+.5-S.head, lit=Math.max(0,Math.min(1,d*1.4))*S.headOn;
+    let target=PA[k.lv];
+    if(k.sepDay&&S.sep>0)target=mixA(target,k.big?DEEP:LIME,S.sep*(k.big?1:.9));
+    const col=css(mixA(PA[0],target,lit));
+    const pop=1+.42*Math.exp(-((d-.6)**2)/.5)*S.headOn;
+    // fold toward the grid centre, right columns first
+    const pf=Math.max(0,Math.min(1,S.fold*1.7-(COLS-1-k.c)/COLS*.7)), e=pf*pf*(3-2*pf);
+    const fx=(gc-k.x-32)*e, fy=(gm-k.y-32)*e;
+    const sc=pop*(1-.85*e);
+    k.el.style.background=col;
+    k.el.style.transform=`translate(${fx}px,${fy}px) scale(${sc}) rotate(${e*90}deg)`;
+    k.el.style.opacity=(S.gridO*(1-e)).toFixed(3);
+  }
+  for(const b of barCells){const p=Math.max(0,Math.min(1,S.bars*30-(b.i*1+b.k*.6)));
+    const pe=1-Math.pow(1-p,3);
+    b.el.style.transform=`translateY(${(1-pe)*160}px) scale(${pe*(b.i===23?1+.15*S.peak*Math.max(0,Math.sin(t*6)):1)})`;b.el.style.opacity=pe*S.barsO;}
+  barsEl.style.opacity=S.barsO;cellsEl.style.setProperty('--mo',S.moO*(1-S.fold));
+  play.style.left=S.playX+'px';play.style.top=S.playY+'px';
+  play.style.transform=`scale(${S.playS*S.playSX},${S.playS*(2-S.playSX)}) rotate(${Math.sin(t*2.2)*3}deg)`;
+  $('#b1').style.transform=`translate(${Math.sin(t*.31)*70}px,${Math.cos(t*.27)*50}px)`;
+  $('#b2').style.transform=`translate(${Math.cos(t*.23)*80}px,${Math.sin(t*.29)*60}px)`;
+  $('#b3').style.transform=`translate(${Math.sin(t*.37+1)*60}px,${Math.cos(t*.33)*70}px)`;
+  $('#tri1').style.transform=`rotate(${t*9}deg)`;$('#tri2').style.transform=`rotate(${-t*5}deg)`;
+  const gs=Math.floor(t*12); // living grain: offset steps 12x a second, from t
+  $('#grain').style.transform=`translate(${Math.round(hash(gs,1)*160)}px,${Math.round(hash(gs,2)*160)}px)`;
+}
+
+/* ---------- motion helpers ---------- */
+const tl=gsap.timeline({paused:true});
+const NS='http://www.w3.org/2000/svg';let fid=0;
+const fdefs=document.createElementNS(NS,'svg');fdefs.setAttribute('width',0);fdefs.setAttribute('height',0);fdefs.style.position='absolute';
+document.body.appendChild(fdefs);
+function blur(el,at,from,to,dur,ax=1,ay=.06,ease='power3.out'){
+  const f=document.createElementNS(NS,'filter');f.id='mb'+(fid++);f.setAttribute('x','-50%');f.setAttribute('y','-50%');
+  f.setAttribute('width','200%');f.setAttribute('height','200%');const g=document.createElementNS(NS,'feGaussianBlur');
+  f.appendChild(g);fdefs.appendChild(f);const o={v:from};
+  tl.set(el,{filter:`url(#${f.id})`},at);
+  tl.fromTo(o,{v:from},{v:to,duration:dur,ease,immediateRender:false,onUpdate(){g.setAttribute('stdDeviation',`${o.v*ax} ${o.v*ay}`);}},at);
+  tl.set(el,{filter:'none'},at+dur);
+}
+/* signature: the rewind step — arrives from the right in two quick steps, with a lime echo */
+function rew(sel,at,{dist=300,echo=true}={}){
+  const el=$(sel);
+  if(echo){const e=el.cloneNode(true);e.removeAttribute('id');e.classList.add('echo');el.parentNode.insertBefore(e,el);
+    tl.set(e,{visibility:'visible'},at);
+    tl.fromTo(e,{x:dist*1.25,opacity:0},{x:dist*.45,opacity:.9,duration:.16,ease:'power2.out',immediateRender:false},at+.04);
+    tl.to(e,{x:0,duration:.55,ease:'power4.out'},at+.27);
+    tl.to(e,{opacity:0,duration:.35,ease:'power1.in'},at+.5);}
+  tl.set(el,{visibility:'visible'},at);
+  tl.fromTo(el,{x:dist,opacity:0},{x:dist*.4,opacity:1,duration:.15,ease:'power2.out',immediateRender:false},at);
+  tl.to(el,{x:0,duration:.5,ease:'power4.out'},at+.22);
+  blur(el,at,40,0,.7,1,.04,'power3.out');
+}
+function rise(sel,at,{dur=.8,dist=80}={}){const el=$(sel);tl.set(el,{visibility:'visible'},at);
+  tl.fromTo(el,{y:dist,opacity:0},{y:0,opacity:1,duration:dur,ease:'power4.out',immediateRender:false},at);blur(el,at,20,0,dur,.05,1);}
+function out(sel,at,{x=0,y=-90,dur=.4,s=1}={}){const el=$(sel);
+  tl.to(el,{x:'+='+x,y:'+='+y,opacity:0,scale:s,duration:dur,ease:'power2.in'},at);
+  blur(el,at,0,30,dur,x?1:.05,x?.05:1,'power2.in');tl.set(el,{visibility:'hidden'},at+dur);}
+
+/* ---------- the shot ---------- */
+const colX=c=>c*P+32;
+tl.set(S,{camX:colX(51.2),camY:260,camZ:2.15,camR:0,head:52.2,headOn:1,playX:colX(53.4),playY:260,playS:0},0);
+// 0–1.2: one lime cell, the logo appears and is pressed
+tl.to(S,{playS:1,duration:.7,ease:'back.out(1.8)'},.25);
+tl.to(S,{playSX:.82,duration:.12,ease:'power2.in'},1.0);
+tl.to(S,{playSX:1,duration:.35,ease:'elastic.out(1,.4)'},1.12);
+// 1.2–6.3: the playhead rewinds Dec -> Aug, camera rides along
+tl.to(S,{head:30,duration:5.1,ease:'power1.inOut'},1.2);
+tl.to(S,{playX:colX(29.4),duration:5.1,ease:'power1.inOut'},1.2);
+tl.to(S,{camX:colX(33.5),duration:5.1,ease:'power1.inOut'},1.2);
+tl.to(S,{camZ:1.12,camY:150,duration:2.4,ease:'power2.inOut'},1.2);
+tl.to(S,{camR:-2.5,duration:2.6,ease:'sine.inOut'},1.2);
+tl.to(S,{camZ:1.3,camR:1.5,camY:330,duration:2.7,ease:'sine.inOut'},3.6);
+rew('#t1',1.7); out('#t1',3.75);
+rew('#t2',4.05,{dist:260}); out('#t2',6.05,{y:90});
+// 6.3–8.0: fast rewind to January and pull back to the whole year
+tl.to(S,{head:-1.5,duration:1.7,ease:'power2.in'},6.3);
+tl.to(S,{playX:colX(-3.5),duration:1.7,ease:'power2.in'},6.3);
+tl.to(S,{playS:.55,duration:1.7,ease:'power1.in'},6.3);
+tl.to(S,{camX:GW/2,camY:250,camZ:.445,camR:0,duration:1.9,ease:'power3.inOut'},6.3);tl.to(S,{moO:1,duration:.8},6.9);tl.to(S,{moO:0,duration:.4},10.2);tl.to(S,{moO:1,duration:.6},24.6);
+tl.to(S,{playS:0,duration:.25,ease:'power2.in'},7.85);
+// 8.1–10.3: the count
+tl.to(S,{gridO:.28,duration:.5,ease:'power2.out'},8.05);
+tl.set('#t3',{visibility:'visible'},8.1);
+tl.fromTo('#t3',{scale:2.2,opacity:0},{scale:1,opacity:1,duration:.75,ease:'expo.out',immediateRender:false},8.1);
+blur('#t3',8.1,18,0,.75,1,1,'expo.out');
+{const o={n:0},el=$('#t3');tl.fromTo(o,{n:0},{n:970,duration:1.5,ease:'power3.out',immediateRender:false,onUpdate(){el.textContent=Math.round(o.n);}},8.15);}
+rise('#t3b',8.75);
+tl.to(S,{camZ:.47,duration:2.2,ease:'sine.inOut'},8.1);
+out('#t3',10.05,{s:1.6,y:0,dur:.45}); out('#t3b',10.0,{y:60});
+// 10.3–14.2: the hours, built from the same cells
+tl.to(S,{gridO:1,duration:.6},10.2);
+tl.to(S,{camX:2008+120,camY:1190,camZ:.78,camR:-3,duration:1.1,ease:'power3.inOut'},10.25);
+tl.set(S,{barsO:1},10.7);tl.to(S,{bars:1,duration:1.6,ease:'none'},10.75);tl.to(S,{barsO:0,duration:.6},14.1);tl.set(S,{bars:0},14.8);
+tl.to(S,{camX:BX+23*P-260,camY:1130,camZ:.98,camR:-1,duration:2.6,ease:'sine.inOut'},11.4);
+tl.to(S,{peak:1,duration:.3},12.2);
+rew('#t4',11.95,{dist:260}); rise('#t4b',12.45,{dist:40});
+out('#t4',13.85,{x:-160,y:0}); out('#t4b',13.8,{y:50});
+// 14.2–18.6: September
+tl.to(S,{camX:colX(37)+260,camY:175,camZ:1.0,camR:2,duration:1.2,ease:'power3.inOut'},14.1);
+tl.to(S,{sep:1,duration:.9,ease:'power2.out'},14.9);
+rew('#t5',14.85,{dist:340}); rise('#t5b',15.6,{dist:40});
+tl.to(S,{camX:colX(36.5)+120,camY:150,camZ:1.08,camR:0,duration:2.3,ease:'sine.inOut'},15.3);
+out('#t5',17.45,{y:-80}); out('#t5b',17.4,{y:-60});
+// the dive into September 9
+tl.to(S,{camX:colX(36),camY:3*P+32,duration:.55,ease:'power2.inOut'},17.55);
+tl.to(S,{camZ:34,duration:.95,ease:'power3.in'},17.95);
+tl.set('#field',{visibility:'visible',clipPath:'inset(0px 0px 0px 0px round 0px)'},18.9);
+tl.set('#world',{visibility:'hidden'},18.9);
+// 18.9–23.6: purple field and the hero card
+tl.set('#card3d',{visibility:'visible'},18.9);
+tl.fromTo('#card3d',{x:700,rotationY:-38,rotationZ:6,opacity:0},{x:260,opacity:1,duration:.16,ease:'power2.out',immediateRender:false},19.05);
+tl.to('#card3d',{x:0,rotationY:-14,rotationZ:-3,duration:.9,ease:'power4.out'},19.27);
+tl.to('#card3d',{rotationY:12,rotationZ:2,y:-16,duration:3.6,ease:'sine.inOut'},20.15);
+tl.fromTo('#card .sheen',{x:'-120%'},{x:'120%',duration:1.1,ease:'power2.inOut',immediateRender:false},21.2);
+tl.fromTo(['#sp1','#sp2'],{scale:0,rotation:-90},{scale:1,rotation:0,duration:.6,ease:'back.out(2.2)',stagger:.12,immediateRender:false},19.7);
+tl.to(['#sp1','#sp2'],{rotation:45,duration:3,ease:'sine.inOut'},20.3);
+rew('#t6',19.6,{dist:260});
+out('#t6',23.15,{x:-140,y:0});
+// 23.4–24.6: the field shrinks back into its cell, the year comes back
+tl.to('#card3d',{scale:.12,rotationZ:90,opacity:0,duration:.55,ease:'power3.in'},23.3);
+tl.to(['#sp1','#sp2'],{scale:0,duration:.3},23.3);
+tl.set('#world',{visibility:'visible'},23.6);
+tl.set(S,{camX:colX(36),camY:3*P+32,camZ:1,camR:0},23.6);
+tl.fromTo('#field',{clipPath:'inset(0px 0px 0px 0px round 0px)'},{clipPath:'inset(508px 928px 508px 928px round 14px)',duration:.75,ease:'power3.inOut',immediateRender:false},23.6);
+tl.set('#field',{visibility:'hidden'},24.36);
+tl.to(S,{camX:GW/2,camY:250,camZ:.445,duration:1.3,ease:'power3.inOut'},24.3);
+tl.to(S,{sep:0,duration:1},24.6);
+// 25.5–27.4: the year folds into the logo
+tl.to(S,{fold:1,duration:1.4,ease:'power2.in'},25.5);
+tl.set('#logo',{visibility:'visible'},26.6);
+tl.fromTo('#logo',{scale:0,rotation:-25},{scale:1,rotation:0,duration:.9,ease:'back.out(1.7)',immediateRender:false},26.6);
+tl.fromTo('#flash',{opacity:.0},{opacity:.35,duration:.06,yoyo:true,repeat:1,immediateRender:false},26.62);
+rew('#t7',27.05,{dist:300});
+rise('#t8',27.55,{dist:30});
+tl.to('#logo',{y:-10,scale:1.03,duration:2.2,ease:'sine.inOut'},27.4);
+// loop seam: everything leaves, back to the empty grid
+tl.to(['#logo','#t7','#t8'],{opacity:0,duration:.45,ease:'power2.in'},29.45);
+tl.set(S,{fold:0,gridO:0,headOn:0,camX:colX(51.2),camY:260,camZ:2.15},29.9);
+tl.to({}, {duration:.01}, DURATION-.01);
+
+/* ---------- cues for the sound track ---------- */
+window.__cues=[['press',1.0],['rewind',1.2,6.3],['word',1.7],['word',4.05],['ff',6.3,8.0],['drop',8.1],['count',8.15,9.6],
+ ['whoosh',10.2],['bars',10.75,12.3],['ping',12.2],['word',11.95],['whoosh',14.05],['word',14.85],['riser',17.5,18.9],['dive',18.9],
+ ['card',19.05],['word',19.6],['shimmer',21.2],['shrink',23.3],['whoosh',24.3],['fold',25.5,26.6],['logo',26.6],['word',27.05],['tick',27.55]];
+
+/* ---------- glue ---------- */
+const stage=$('#stage');const fit=()=>{const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;};
+addEventListener('resize',fit);fit();
+const seek=t=>{tl.pause();tl.time(t,false);render(t);};
+let scrubbing=false;
+(function frame(){const t=tl.time();render(t);$('#clock').textContent=t.toFixed(2);if(!scrubbing)$('#scrub').value=t/DURATION*1000;requestAnimationFrame(frame);})();
+tl.eventCallback('onComplete',()=>tl.play(0));
+const toggle=()=>{tl.paused()?tl.play():tl.pause();};
+$('#bp').onclick=toggle;
+$('#scrub').addEventListener('pointerdown',()=>{scrubbing=true;tl.pause();});
+addEventListener('pointerup',()=>scrubbing=false);
+$('#scrub').addEventListener('input',e=>{tl.pause();tl.time(e.target.value/1000*DURATION);});
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle();}if(/^[rR]$/.test(e.key))tl.play(0);});
+if(Q.has('debug'))$('#ui').classList.add('on');
+window.OPENER={tl,DURATION,seek,W:1920,H:1080,ready:false};
+document.fonts.ready.then(()=>{seek(0);window.OPENER.ready=true;if(!Q.has('clean'))tl.play(0);});
+})();
+</script>
+</body>
+</html>
